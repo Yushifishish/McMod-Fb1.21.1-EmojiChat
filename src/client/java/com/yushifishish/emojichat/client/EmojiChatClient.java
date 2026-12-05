@@ -26,11 +26,6 @@ public class EmojiChatClient implements ClientModInitializer {
         return config().enableEmojiSuggestions;
     }
 
-    public static String tokenPrefix() {
-        String prefix = config().tokenPrefix;
-        return prefix == null ? "" : prefix;
-    }
-
     @Override
     public void onInitializeClient() {
         config = AutoConfig.register(EmojiChatConfig.class, GsonConfigSerializer::new).getConfig();

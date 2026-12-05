@@ -14,7 +14,4 @@ public class EmojiChatConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	public String customEmojiFolder = "config/emoji-chat/custom";
-
-	@ConfigEntry.Gui.Tooltip
-	public String tokenPrefix = "yfEmjc_";
 }
