@@ -5,7 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "ChatScreenMixin",
-    "GuiMixin"
+    "ChatComponentMixin",
+    "GuiMixin",
+    "GuiGraphicsMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }
