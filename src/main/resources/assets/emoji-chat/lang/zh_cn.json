@@ -1,0 +1,22 @@
+{
+  "emoji-chat.menu.empty": "（无表情）",
+  "emoji-chat.menu.literal": "保留原文 [%s]",
+  "emoji-chat.menu.literal_short": "保留原文",
+  "emoji-chat.message.name_taken": "名称已被占用：%s",
+  "emoji-chat.message.library_full": "表情库已满",
+  "emoji-chat.command.list": "共 %s 个表情：%s",
+  "emoji-chat.command.reload": "已重载 %s 个表情",
+  "text.autoconfig.emoji-chat.title": "Emoji Chat",
+  "text.autoconfig.emoji-chat.option.enableEmojiSuggestions": "表情补全",
+  "text.autoconfig.emoji-chat.option.enableEmojiSuggestions.@Tooltip": "在聊天框输入 [ 时弹出表情候选列表",
+  "text.autoconfig.emoji-chat.option.autoUploadOnJoin": "进服自动上传",
+  "text.autoconfig.emoji-chat.option.autoUploadOnJoin.@Tooltip": "把本地有、服务端没有的表情上传到服务器",
+  "text.autoconfig.emoji-chat.option.customEmojiFolder": "本地表情目录",
+  "text.autoconfig.emoji-chat.option.customEmojiFolder.@Tooltip": "相对于游戏目录；放入 PNG，文件名即表情名",
+  "text.autoconfig.emoji-chat.option.menuStyle": "菜单样式",
+  "text.autoconfig.emoji-chat.option.menuStyle.@Tooltip": "经典：22px 大图标；紧凑：12px 小图标并带滚动条",
+  "text.autoconfig.emoji-chat.option.menuStyle.CLASSIC": "经典",
+  "text.autoconfig.emoji-chat.option.menuStyle.COMPACT": "紧凑",
+  "text.autoconfig.emoji-chat.option.menuScrollSpeed": "滚动速度",
+  "text.autoconfig.emoji-chat.option.menuScrollSpeed.@Tooltip": "滚轮每格滚动的行数"
+}

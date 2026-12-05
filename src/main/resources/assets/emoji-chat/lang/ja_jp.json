@@ -1,0 +1,22 @@
+{
+  "emoji-chat.menu.empty": "（絵文字なし）",
+  "emoji-chat.menu.literal": "原文を保持 [%s]",
+  "emoji-chat.menu.literal_short": "原文を保持",
+  "emoji-chat.message.name_taken": "この名前は既に使われています：%s",
+  "emoji-chat.message.library_full": "絵文字ライブラリがいっぱいです",
+  "emoji-chat.command.list": "全 %s 個の絵文字：%s",
+  "emoji-chat.command.reload": "%s 個の絵文字を再読み込みしました",
+  "text.autoconfig.emoji-chat.title": "Emoji Chat",
+  "text.autoconfig.emoji-chat.option.enableEmojiSuggestions": "絵文字の候補",
+  "text.autoconfig.emoji-chat.option.enableEmojiSuggestions.@Tooltip": "チャットで [ を入力すると絵文字の候補を表示します",
+  "text.autoconfig.emoji-chat.option.autoUploadOnJoin": "参加時に自動アップロード",
+  "text.autoconfig.emoji-chat.option.autoUploadOnJoin.@Tooltip": "ローカルにあり、サーバーに無い絵文字をアップロードします",
+  "text.autoconfig.emoji-chat.option.customEmojiFolder": "ローカル絵文字フォルダ",
+  "text.autoconfig.emoji-chat.option.customEmojiFolder.@Tooltip": "ゲームディレクトリからの相対パス。PNG を置くとファイル名が絵文字名になります",
+  "text.autoconfig.emoji-chat.option.menuStyle": "メニューの表示",
+  "text.autoconfig.emoji-chat.option.menuStyle.@Tooltip": "クラシック：22px の大きなアイコン。コンパクト：12px でスクロールバー付き",
+  "text.autoconfig.emoji-chat.option.menuStyle.CLASSIC": "クラシック",
+  "text.autoconfig.emoji-chat.option.menuStyle.COMPACT": "コンパクト",
+  "text.autoconfig.emoji-chat.option.menuScrollSpeed": "スクロール速度",
+  "text.autoconfig.emoji-chat.option.menuScrollSpeed.@Tooltip": "ホイール 1 回でスクロールする行数"
+}

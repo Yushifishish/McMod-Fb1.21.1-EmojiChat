@@ -69,12 +69,12 @@ public final class ServerEmojiStore {
 		byte[] existing = this.emojis.get(name);
 		if (existing != null) {
 			if (!Arrays.equals(existing, data)) {
-				player.sendSystemMessage(Component.literal("[Emoji] 名称已被占用: " + name));
+				player.sendSystemMessage(Component.translatable("emoji-chat.message.name_taken", name));
 			}
 			return;
 		}
 		if (this.emojis.size() >= EmojiRules.MAX_EMOJIS) {
-			player.sendSystemMessage(Component.literal("[Emoji] 表情库已满"));
+			player.sendSystemMessage(Component.translatable("emoji-chat.message.library_full"));
 			return;
 		}
 		this.emojis.put(name, data);
@@ -103,7 +103,7 @@ public final class ServerEmojiStore {
 
 	public int list(CommandSourceStack source) {
 		List<String> names = new ArrayList<>(this.emojis.keySet());
-		source.sendSuccess(() -> Component.literal("[Emoji] 共 " + names.size() + " 个: " + String.join(", ", names)), false);
+		source.sendSuccess(() -> Component.translatable("emoji-chat.command.list", names.size(), String.join(", ", names)), false);
 		return names.size();
 	}
 
@@ -112,7 +112,7 @@ public final class ServerEmojiStore {
 			return 0;
 		}
 		this.load(this.server);
-		source.sendSuccess(() -> Component.literal("[Emoji] 已重载 " + this.emojis.size() + " 个表情"), true);
+		source.sendSuccess(() -> Component.translatable("emoji-chat.command.reload", this.emojis.size()), true);
 		return this.emojis.size();
 	}
 }

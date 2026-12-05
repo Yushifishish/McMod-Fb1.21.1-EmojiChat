@@ -1,12 +1,13 @@
 package com.yushifishish.emojichat.mixin;
 
 import com.yushifishish.emojichat.client.EmojiChatClient;
+import com.yushifishish.emojichat.client.EmojiChatConfig;
 import com.yushifishish.emojichat.client.EmojiTextureManager;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -25,8 +26,6 @@ import java.util.Locale;
 
 @Mixin(ChatScreen.class)
 public class ChatScreenMixin {
-    @Unique private static final int ROW = 12;
-    @Unique private static final int VISIBLE = 6;
     @Unique private static final int MAX_MATCHES = 24;
 
     @Shadow protected EditBox input;
@@ -43,6 +42,7 @@ public class ChatScreenMixin {
     @Unique private int emojiChat$listW;
     @Unique private int emojiChat$listH;
     @Unique private int emojiChat$listRows;
+    @Unique private int emojiChat$rowHeight = 12;
 
     @Inject(method = "render", at = @At("HEAD"))
     private void emojiChat$renderHead(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
@@ -111,7 +111,7 @@ public class ChatScreenMixin {
             cir.setReturnValue(true);
             return;
         }
-        int row = (int) ((mouseY - this.emojiChat$listY - 1) / ROW);
+        int row = (int) ((mouseY - this.emojiChat$listY - 1) / this.emojiChat$rowHeight);
         if (row < this.emojiChat$listRows) {
             this.emojiChat$selected = this.emojiChat$offset + row;
         } else {
@@ -132,7 +132,8 @@ public class ChatScreenMixin {
         if (maxOffset == 0) {
             return;
         }
-        int direction = scrollY > 0 ? -1 : 1;
+        int speed = Math.max(1, EmojiChatClient.config().menuScrollSpeed);
+        int direction = scrollY > 0 ? -speed : speed;
         this.emojiChat$offset = Math.max(0, Math.min(maxOffset, this.emojiChat$offset + direction));
         cir.setReturnValue(true);
     }
@@ -142,16 +143,23 @@ public class ChatScreenMixin {
         if (!this.emojiChat$open) {
             return;
         }
+        EmojiChatConfig config = EmojiChatClient.config();
+        boolean classic = config.menuStyle == EmojiChatConfig.MenuStyle.CLASSIC;
+        int rowHeight = classic ? 22 : 12;
+        int iconSize = classic ? 16 : 8;
         Font font = Minecraft.getInstance().font;
         int screenWidth = guiGraphics.guiWidth();
         int screenHeight = guiGraphics.guiHeight();
-        int rows = Math.min(this.emojiChat$matches.size(), VISIBLE);
-        int width = 96;
-        for (String name : this.emojiChat$matches) {
-            width = Math.max(width, font.width(name) + 26);
+        int visible = classic ? 4 : 6;
+        int rows = Math.min(this.emojiChat$matches.size(), visible);
+        int width = classic ? 120 : 96;
+        if (!classic) {
+            for (String name : this.emojiChat$matches) {
+                width = Math.max(width, font.width(name) + 26);
+            }
         }
         width = Math.min(width, 200);
-        int height = (rows + 1) * ROW + 2;
+        int height = (rows + 1) * rowHeight + 2;
         int x = Math.max(2, Math.min(this.input.getX(), screenWidth - width - 2));
         int y = this.input.getY() - height - 2;
         if (y < 2) {
@@ -166,32 +174,33 @@ public class ChatScreenMixin {
         this.emojiChat$listW = width;
         this.emojiChat$listH = height;
         this.emojiChat$listRows = rows;
+        this.emojiChat$rowHeight = rowHeight;
         this.emojiChat$scrollToSelected();
 
         guiGraphics.fill(x - 1, y - 1, x + width + 1, y + height + 1, 0xFF606060);
-        guiGraphics.fill(x, y, x + width, y + height, 0xD0101010);
+        guiGraphics.fill(x, y, x + width, y + height, classic ? 0x80000000 : 0xD0101010);
 
         for (int i = 0; i < rows; i++) {
             int index = this.emojiChat$offset + i;
-            int rowY = y + 1 + i * ROW;
-            boolean hovered = mouseX >= x && mouseX <= x + width && mouseY >= rowY && mouseY < rowY + ROW;
-            if (index == this.emojiChat$selected) {
-                guiGraphics.fill(x + 1, rowY, x + width - 1, rowY + ROW - 1, 0xFF2F5FA8);
-            } else if (hovered) {
-                guiGraphics.fill(x + 1, rowY, x + width - 1, rowY + ROW - 1, 0x40FFFFFF);
+            int rowY = y + 1 + i * rowHeight;
+            boolean hovered = mouseX >= x && mouseX <= x + width && mouseY >= rowY && mouseY < rowY + rowHeight;
+            int fillColor = index == this.emojiChat$selected ? 0xFF2F5FA8 : (hovered ? 0x40FFFFFF : 0);
+            if (fillColor != 0) {
+                guiGraphics.fill(x + 1, rowY, x + width - 1, rowY + rowHeight - 1, fillColor);
             }
             String name = this.emojiChat$matches.get(index);
             ResourceLocation texture = EmojiTextureManager.getTexture(name);
             if (texture != null) {
-                guiGraphics.blit(texture, x + 3, rowY + 2, 0, 0, 8, 8, 8, 8);
+                guiGraphics.blit(texture, x + 3, rowY + (rowHeight - iconSize) / 2, 0, 0, iconSize, iconSize, iconSize, iconSize);
             }
-            guiGraphics.drawString(font, name, x + 15, rowY + 2, 0xFFFFFFFF);
+            String label = classic ? "[" + name + "]" : name;
+            guiGraphics.drawString(font, label, x + iconSize + 6, rowY + (rowHeight - 8) / 2, 0xFFFFFFFF);
         }
 
-        if (this.emojiChat$matches.size() > rows) {
+        if (!classic && this.emojiChat$matches.size() > rows) {
             int barX = x + width - 3;
-            int barY = y + 1 + rows * ROW;
-            int trackHeight = rows * ROW;
+            int barY = y + 1 + rows * rowHeight;
+            int trackHeight = rows * rowHeight;
             int total = this.emojiChat$matches.size();
             int thumbHeight = Math.max(8, trackHeight * rows / total);
             int thumbY = y + 1 + (trackHeight - thumbHeight) * this.emojiChat$offset / Math.max(1, total - rows);
@@ -199,22 +208,22 @@ public class ChatScreenMixin {
             guiGraphics.fill(barX, thumbY, barX + 2, thumbY + thumbHeight, 0xFFA0A0A0);
         }
 
-        int pinnedY = y + 1 + rows * ROW;
+        int pinnedY = y + 1 + rows * rowHeight;
         if (this.emojiChat$matches.isEmpty()) {
             guiGraphics.fill(x + 1, pinnedY - 1, x + width - 1, pinnedY, 0xFF444444);
-            guiGraphics.drawString(font, Component.literal("（无表情）").withStyle(ChatFormatting.ITALIC),
-                    x + 4, pinnedY + 2, 0xFF808080);
+            guiGraphics.drawString(font, Component.translatable("emoji-chat.menu.empty").withStyle(ChatFormatting.ITALIC),
+                    x + 4, pinnedY + (rowHeight - 8) / 2, 0xFF808080);
             return;
         }
         if (this.emojiChat$selected >= this.emojiChat$matches.size()) {
-            guiGraphics.fill(x + 1, pinnedY, x + width - 1, pinnedY + ROW - 1, 0xFF2F5FA8);
+            guiGraphics.fill(x + 1, pinnedY, x + width - 1, pinnedY + rowHeight - 1, 0xFF2F5FA8);
         }
         guiGraphics.fill(x + 1, pinnedY - 1, x + width - 1, pinnedY, 0xFF444444);
-        String pinnedText = "保留原文 [" + this.emojiChat$query + "]";
+        String pinnedText = Component.translatable("emoji-chat.menu.literal", this.emojiChat$query).getString();
         if (font.width(pinnedText) > width - 8) {
-            pinnedText = "保留原文";
+            pinnedText = Component.translatable("emoji-chat.menu.literal_short").getString();
         }
-        guiGraphics.drawString(font, pinnedText, x + 4, pinnedY + 2, 0xFFA0A0A0);
+        guiGraphics.drawString(font, pinnedText, x + 4, pinnedY + (rowHeight - 8) / 2, 0xFFA0A0A0);
     }
 
     @Unique
@@ -225,7 +234,8 @@ public class ChatScreenMixin {
 
     @Unique
     private void emojiChat$scrollToSelected() {
-        int rows = Math.max(1, Math.min(this.emojiChat$matches.size(), VISIBLE));
+        int visible = EmojiChatClient.config().menuStyle == EmojiChatConfig.MenuStyle.CLASSIC ? 4 : 6;
+        int rows = Math.max(1, Math.min(this.emojiChat$matches.size(), visible));
         int maxOffset = Math.max(0, this.emojiChat$matches.size() - rows);
         int selected = Math.min(this.emojiChat$selected, this.emojiChat$matches.size());
         if (selected < this.emojiChat$offset) {
@@ -271,11 +281,10 @@ public class ChatScreenMixin {
         }
 
         String query = text.substring(start + 1, cursor);
-        List<String> found = this.emojiChat$filter(query);
         this.emojiChat$tokenStart = start;
         this.emojiChat$query = query;
-        this.emojiChat$matches = found;
-        if (this.emojiChat$selected > found.size()) {
+        this.emojiChat$matches = this.emojiChat$filter(query);
+        if (this.emojiChat$selected > this.emojiChat$matches.size()) {
             this.emojiChat$selected = 0;
         }
         this.emojiChat$open = true;

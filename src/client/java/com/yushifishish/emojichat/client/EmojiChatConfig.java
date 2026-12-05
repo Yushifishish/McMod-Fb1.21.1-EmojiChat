@@ -6,6 +6,11 @@ import me.shedaniel.autoconfig.annotation.ConfigEntry;
 
 @Config(name = "emoji-chat")
 public class EmojiChatConfig implements ConfigData {
+	public enum MenuStyle {
+		CLASSIC,
+		COMPACT
+	}
+
 	@ConfigEntry.Gui.Tooltip
 	public boolean enableEmojiSuggestions = true;
 
@@ -14,4 +19,11 @@ public class EmojiChatConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	public String customEmojiFolder = "config/emoji-chat/custom";
+
+	@ConfigEntry.Gui.EnumHandler(option = ConfigEntry.Gui.EnumHandler.EnumDisplayOption.BUTTON)
+	public MenuStyle menuStyle = MenuStyle.CLASSIC;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = 5)
+	public int menuScrollSpeed = 2;
 }

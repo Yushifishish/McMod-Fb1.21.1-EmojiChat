@@ -1,0 +1,22 @@
+{
+  "emoji-chat.menu.empty": "(no emojis)",
+  "emoji-chat.menu.literal": "Keep [%s]",
+  "emoji-chat.menu.literal_short": "Keep as text",
+  "emoji-chat.message.name_taken": "Name already taken: %s",
+  "emoji-chat.message.library_full": "Emoji library is full",
+  "emoji-chat.command.list": "%s emojis: %s",
+  "emoji-chat.command.reload": "Reloaded %s emojis",
+  "text.autoconfig.emoji-chat.title": "Emoji Chat",
+  "text.autoconfig.emoji-chat.option.enableEmojiSuggestions": "Emoji suggestions",
+  "text.autoconfig.emoji-chat.option.enableEmojiSuggestions.@Tooltip": "Show an emoji list when typing [ in chat",
+  "text.autoconfig.emoji-chat.option.autoUploadOnJoin": "Upload on join",
+  "text.autoconfig.emoji-chat.option.autoUploadOnJoin.@Tooltip": "Upload local emojis the server does not have yet",
+  "text.autoconfig.emoji-chat.option.customEmojiFolder": "Local emoji folder",
+  "text.autoconfig.emoji-chat.option.customEmojiFolder.@Tooltip": "Relative to the game directory; PNG file name is the emoji name",
+  "text.autoconfig.emoji-chat.option.menuStyle": "Menu style",
+  "text.autoconfig.emoji-chat.option.menuStyle.@Tooltip": "Classic: 22px rows with large icons; Compact: 12px rows with a scrollbar",
+  "text.autoconfig.emoji-chat.option.menuStyle.CLASSIC": "Classic",
+  "text.autoconfig.emoji-chat.option.menuStyle.COMPACT": "Compact",
+  "text.autoconfig.emoji-chat.option.menuScrollSpeed": "Scroll speed",
+  "text.autoconfig.emoji-chat.option.menuScrollSpeed.@Tooltip": "Rows scrolled per mouse wheel notch"
+}
