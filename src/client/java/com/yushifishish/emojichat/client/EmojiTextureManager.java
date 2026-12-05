@@ -2,6 +2,7 @@ package com.yushifishish.emojichat.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.yushifishish.emojichat.EmojiChat;
+import com.yushifishish.emojichat.EmojiRules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -18,6 +19,9 @@ public class EmojiTextureManager {
     private static final Map<String, byte[]> ORIGINAL_DATA = new ConcurrentHashMap<>();
 
     public static void put(String name, byte[] data) {
+        if (!EmojiRules.isValidName(name) || !EmojiRules.isValidPng(data)) {
+            return;
+        }
         try {
             ORIGINAL_DATA.put(name, data);
             

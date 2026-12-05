@@ -6,9 +6,15 @@ import me.shedaniel.autoconfig.annotation.ConfigEntry;
 
 @Config(name = "emoji-chat")
 public class EmojiChatConfig implements ConfigData {
-    @ConfigEntry.Gui.Tooltip
-    public boolean enableEmojiSuggestions = true; // 简单的开关示例
+	@ConfigEntry.Gui.Tooltip
+	public boolean enableEmojiSuggestions = true;
 
-    @ConfigEntry.Gui.Tooltip
-    public String customEmojiFolder = "config/emoji-chat/custom"; // 文件夹路径（可配置）
+	@ConfigEntry.Gui.Tooltip
+	public boolean autoUploadOnJoin = true;
+
+	@ConfigEntry.Gui.Tooltip
+	public String customEmojiFolder = "config/emoji-chat/custom";
+
+	@ConfigEntry.Gui.Tooltip
+	public String tokenPrefix = "yfEmjc_";
 }

@@ -1,38 +1,68 @@
 package com.yushifishish.emojichat.client;
 
-import com.yushifishish.emojichat.network.EmojiPayload;
+import com.yushifishish.emojichat.network.EmojiLibraryPayload;
+import com.yushifishish.emojichat.network.EmojiSyncPayload;
+import com.yushifishish.emojichat.network.EmojiUploadPayload;
+import me.shedaniel.autoconfig.AutoConfig;
+import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
-public class EmojiChatClient implements ClientModInitializer {
+import java.util.List;
 
-    // 全局标志：当前是否处于“指令输入状态”
-    public static boolean isCommandState = false;
+public class EmojiChatClient implements ClientModInitializer {
+    private static EmojiChatConfig config;
+
+    public static EmojiChatConfig config() {
+        if (config == null) {
+            config = new EmojiChatConfig();
+        }
+        return config;
+    }
+
+    public static boolean suggestionsEnabled() {
+        return config().enableEmojiSuggestions;
+    }
+
+    public static String tokenPrefix() {
+        String prefix = config().tokenPrefix;
+        return prefix == null ? "" : prefix;
+    }
 
     @Override
     public void onInitializeClient() {
-        // 网络接收
-        ClientPlayNetworking.registerGlobalReceiver(EmojiPayload.TYPE, (payload, context) -> {
-            context.client().execute(() -> EmojiTextureManager.put(payload.name(), payload.data()));
-        });
+        config = AutoConfig.register(EmojiChatConfig.class, GsonConfigSerializer::new).getConfig();
 
-        // 延迟加载
-        ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
+        ClientPlayNetworking.registerGlobalReceiver(EmojiSyncPayload.TYPE,
+                (payload, context) -> context.client().execute(
+                        () -> EmojiTextureManager.put(payload.name(), payload.data())));
+
+        ClientPlayNetworking.registerGlobalReceiver(EmojiLibraryPayload.TYPE,
+                (payload, context) -> context.client().execute(
+                        () -> uploadMissing(payload.names())));
+
+        ClientLifecycleEvents.CLIENT_STARTED.register(client -> LocalEmojiLoader.loadFromFolder());
+
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            EmojiTextureManager.clear();
             LocalEmojiLoader.loadFromFolder();
         });
+    }
 
-        // ✅ 关键：监听“即将发送指令”事件，并设置标志位
-        ClientSendMessageEvents.ALLOW_COMMAND.register((command) -> {
-            isCommandState = true;
-            return true; // 不拦截，允许发送
-        });
-
-        // 当发送聊天消息时，重置状态
-        ClientSendMessageEvents.ALLOW_CHAT.register((message) -> {
-            isCommandState = false;
-            return true;
-        });
+    private static void uploadMissing(List<String> serverNames) {
+        if (!config().autoUploadOnJoin) {
+            return;
+        }
+        for (String name : EmojiTextureManager.getAllNames()) {
+            if (serverNames.contains(name)) {
+                continue;
+            }
+            byte[] data = EmojiTextureManager.getOriginal(name);
+            if (data != null) {
+                ClientPlayNetworking.send(new EmojiUploadPayload(name, data));
+            }
+        }
     }
 }

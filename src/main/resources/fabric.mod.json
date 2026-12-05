@@ -4,20 +4,23 @@
   "version": "${version}",
   "name": "Emoji Chat",
   "description": "Add image emotes to your in-game chat box.",
-  "authors": ["FishishOuO","skaegg"],
+  "authors": ["FishishOuO", "skaegg"],
   "license": "MIT",
+  "icon": "assets/emoji-chat/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.yushifishish.emojichat.EmojiChat"],
-    "client": ["com.yushifishish.emojichat.client.EmojiChatClient"],
-    "modmenu": ["com.yushifishish.emojichat.client.ModMenuIntegration"]
+    "main": [ "com.yushifishish.emojichat.EmojiChat" ],
+    "client": [ "com.yushifishish.emojichat.client.EmojiChatClient" ],
+    "server": [ "com.yushifishish.emojichat.EmojiChatServer" ],
+    "modmenu": [ "com.yushifishish.emojichat.client.ModMenuIntegration" ]
   },
-  "mixins": ["emoji-chat.mixins.json"],
+  "mixins": [ "emoji-chat.mixins.json" ],
+  "accessWidener": "emoji-chat.accesswidener",
   "depends": {
     "fabricloader": ">=0.16.0",
     "fabric-api": "*",
     "minecraft": "~1.21.1",
-    "cloth-config": "*" 
+    "cloth-config": "*"
   },
   "suggests": {
     "modmenu": "*"

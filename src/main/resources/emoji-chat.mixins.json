@@ -4,8 +4,7 @@
   "package": "com.yushifishish.emojichat.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "ChatScreenMixin",
-    "ChatHudRendererMixin"
+    "ChatScreenMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

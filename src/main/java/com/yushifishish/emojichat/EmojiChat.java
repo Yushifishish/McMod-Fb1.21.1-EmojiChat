@@ -1,6 +1,8 @@
 package com.yushifishish.emojichat;
 
-import com.yushifishish.emojichat.network.EmojiPayload;
+import com.yushifishish.emojichat.network.EmojiLibraryPayload;
+import com.yushifishish.emojichat.network.EmojiSyncPayload;
+import com.yushifishish.emojichat.network.EmojiUploadPayload;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.resources.ResourceLocation;
@@ -13,9 +15,9 @@ public class EmojiChat implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		LOGGER.info("Emoji Chat is initializing network payloads...");
-		PayloadTypeRegistry.playS2C().register(EmojiPayload.TYPE, EmojiPayload.CODEC);
-		PayloadTypeRegistry.playC2S().register(EmojiPayload.TYPE, EmojiPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(EmojiUploadPayload.TYPE, EmojiUploadPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(EmojiSyncPayload.TYPE, EmojiSyncPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(EmojiLibraryPayload.TYPE, EmojiLibraryPayload.CODEC);
 	}
 
 	public static ResourceLocation id(String path) {
