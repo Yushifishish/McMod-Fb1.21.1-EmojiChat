@@ -1,6 +1,7 @@
 package com.yushifishish.emojichat.client;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
@@ -24,47 +25,54 @@ import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 
 public final class EmojiCommands {
+    private interface NameAction {
+        int run(FabricClientCommandSource source, String name);
+    }
+
     private EmojiCommands() {
     }
 
     public static void register() {
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
-                dispatcher.register(ClientCommandManager.literal("yushifishish")
-                        .then(ClientCommandManager.literal("emojichat")
-                                .then(ClientCommandManager.literal("custom")
-                                        .executes(context -> list(context.getSource()))
-                                        .then(ClientCommandManager.literal("refresh")
-                                                .executes(context -> refresh(context.getSource()))))
-                                .then(ClientCommandManager.literal("menu")
-                                        .executes(context -> menu(context.getSource())))
-                                .then(ClientCommandManager.literal("pack")
-                                        .executes(context -> packs(context.getSource()))
-                                        .then(ClientCommandManager.literal("refresh")
-                                                .executes(context -> packRefresh(context.getSource()))))
-                                .then(ClientCommandManager.literal("ban")
-                                        .then(ClientCommandManager.argument("name", StringArgumentType.greedyString())
-                                                .suggests(EmojiCommands::suggestNames)
-                                                .executes(context -> ban(context.getSource(),
-                                                        StringArgumentType.getString(context, "name"), true))))
-                                .then(ClientCommandManager.literal("permit")
-                                        .then(ClientCommandManager.argument("name", StringArgumentType.greedyString())
-                                                .suggests(EmojiCommands::suggestNames)
-                                                .executes(context -> ban(context.getSource(),
-                                                        StringArgumentType.getString(context, "name"), false))))
-                                .then(ClientCommandManager.literal("see")
-                                        .then(ClientCommandManager.argument("name", StringArgumentType.greedyString())
-                                                .suggests(EmojiCommands::suggestNames)
-                                                .executes(context -> see(context.getSource(),
-                                                        StringArgumentType.getString(context, "name")))))
-                                .then(ClientCommandManager.literal("add")
-                                        .then(ClientCommandManager.argument("name", StringArgumentType.greedyString())
-                                                .suggests(EmojiCommands::suggestNames)
-                                                .executes(context -> add(context.getSource(),
-                                                        StringArgumentType.getString(context, "name")))))
-                                .then(ClientCommandManager.literal("?")
-                                        .executes(context -> help(context.getSource())))
-                                .then(ClientCommandManager.literal("help")
-                                        .executes(context -> help(context.getSource())))));
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
+            LiteralArgumentBuilder<FabricClientCommandSource> root =
+                    ClientCommandManager.literal("yushifishish")
+                            .then(ClientCommandManager.literal("emojichat")
+                                    .then(customNode())
+                                    .then(ClientCommandManager.literal("menu")
+                                            .executes(context -> menu(context.getSource())))
+                                    .then(packNode())
+                                    .then(nameNode("ban", (source, name) -> ban(source, name, true)))
+                                    .then(nameNode("permit", (source, name) -> ban(source, name, false)))
+                                    .then(nameNode("see", EmojiCommands::see))
+                                    .then(nameNode("add", EmojiCommands::add))
+                                    .then(ClientCommandManager.literal("?")
+                                            .executes(context -> help(context.getSource())))
+                                    .then(ClientCommandManager.literal("help")
+                                            .executes(context -> help(context.getSource()))));
+            dispatcher.register(root);
+        });
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> customNode() {
+        return ClientCommandManager.literal("custom")
+                .executes(context -> list(context.getSource()))
+                .then(ClientCommandManager.literal("refresh")
+                        .executes(context -> refresh(context.getSource())));
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> packNode() {
+        return ClientCommandManager.literal("pack")
+                .executes(context -> packs(context.getSource()))
+                .then(ClientCommandManager.literal("refresh")
+                        .executes(context -> packRefresh(context.getSource())));
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> nameNode(String literal, NameAction action) {
+        return ClientCommandManager.literal(literal)
+                .then(ClientCommandManager.argument("name", StringArgumentType.greedyString())
+                        .suggests(EmojiCommands::suggestNames)
+                        .executes(context -> action.run(context.getSource(),
+                                StringArgumentType.getString(context, "name"))));
     }
 
     private static CompletableFuture<Suggestions> suggestNames(CommandContext<FabricClientCommandSource> context,
@@ -109,8 +117,8 @@ public final class EmojiCommands {
     }
 
     private static int packs(FabricClientCommandSource source) {
-        Map<ResourceLocation, Resource> found = resourceManager().listResources("emoji",
-                location -> EmojiRules.extensionOfFile(location.getPath()) != null);
+        Map<ResourceLocation, Resource> found = Minecraft.getInstance().getResourceManager()
+                .listResources("emoji", location -> EmojiRules.extensionOfFile(location.getPath()) != null);
         Map<String, Integer> byNamespace = new TreeMap<>();
         for (ResourceLocation location : found.keySet()) {
             byNamespace.merge(location.getNamespace(), 1, Integer::sum);
@@ -177,9 +185,5 @@ public final class EmojiCommands {
             source.sendFeedback(Component.translatable("emoji-chat.command.help" + i).withStyle(ChatFormatting.GRAY));
         }
         return 1;
-    }
-
-    private static ResourceManager resourceManager() {
-        return Minecraft.getInstance().getResourceManager();
     }
 }
