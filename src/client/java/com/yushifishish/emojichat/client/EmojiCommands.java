@@ -36,6 +36,7 @@ public final class EmojiCommands {
             LiteralArgumentBuilder<FabricClientCommandSource> root =
                     ClientCommandManager.literal("yushifishish")
                             .then(ClientCommandManager.literal("emojichat")
+                                    .executes(context -> help(context.getSource()))
                                     .then(customNode())
                                     .then(ClientCommandManager.literal("menu")
                                             .executes(context -> menu(context.getSource())))

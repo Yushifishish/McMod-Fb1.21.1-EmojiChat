@@ -93,12 +93,12 @@ public class EmojiChatClient implements ClientModInitializer {
             }
         });
 
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> EmojiUsage.save());
-
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            EmojiUsage.save();
             EmojiTextureManager.clear();
-            LocalEmojiLoader.loadFromFolder();
         });
+
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> LocalEmojiLoader.loadFromFolder());
     }
 
     private static void uploadMissing(List<String> serverNames) {

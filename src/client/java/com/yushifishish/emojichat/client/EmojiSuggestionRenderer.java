@@ -9,10 +9,34 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 public final class EmojiSuggestionRenderer {
+    private static boolean screenRenderedThisFrame;
+    private static boolean hudIsTopLayer;
+
     private EmojiSuggestionRenderer() {
     }
 
-    public static void draw(GuiGraphics guiGraphics) {
+    public static void onScreenRenderStart() {
+        screenRenderedThisFrame = true;
+    }
+
+    public static void onHudRenderStart() {
+        hudIsTopLayer = screenRenderedThisFrame;
+        screenRenderedThisFrame = false;
+    }
+
+    public static void drawFromHud(GuiGraphics guiGraphics) {
+        if (hudIsTopLayer) {
+            draw(guiGraphics);
+        }
+    }
+
+    public static void drawFromScreen(GuiGraphics guiGraphics) {
+        if (!hudIsTopLayer) {
+            draw(guiGraphics);
+        }
+    }
+
+    private static void draw(GuiGraphics guiGraphics) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!EmojiSuggestion.open || !(minecraft.screen instanceof ChatScreen)) {
             return;

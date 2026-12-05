@@ -11,8 +11,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Gui.class)
 public class GuiMixin {
+    @Inject(method = "render", at = @At("HEAD"))
+    private void emojiChat$hudRenderStart(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        EmojiSuggestionRenderer.onHudRenderStart();
+    }
+
     @Inject(method = "render", at = @At("TAIL"))
     private void emojiChat$drawSuggestions(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        EmojiSuggestionRenderer.draw(guiGraphics);
+        EmojiSuggestionRenderer.drawFromHud(guiGraphics);
     }
 }
