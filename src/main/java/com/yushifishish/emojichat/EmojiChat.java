@@ -18,6 +18,7 @@ public class EmojiChat implements ModInitializer {
 		PayloadTypeRegistry.playC2S().register(EmojiUploadPayload.TYPE, EmojiUploadPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(EmojiSyncPayload.TYPE, EmojiSyncPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(EmojiLibraryPayload.TYPE, EmojiLibraryPayload.CODEC);
+		EmojiChatServer.init();
 	}
 
 	public static ResourceLocation id(String path) {

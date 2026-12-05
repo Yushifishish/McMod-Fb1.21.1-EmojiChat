@@ -37,6 +37,10 @@ public final class EmojiMarkers {
         return BY_CHAR.get(marker);
     }
 
+    public static boolean hasAny() {
+        return !BY_CHAR.isEmpty();
+    }
+
     public static boolean isMarker(char character) {
         return character >= BASE && character < BASE + LIMIT;
     }

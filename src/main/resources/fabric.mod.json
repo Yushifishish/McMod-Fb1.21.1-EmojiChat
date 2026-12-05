@@ -18,9 +18,6 @@
     "client": [
       "com.yushifishish.emojichat.client.EmojiChatClient"
     ],
-    "server": [
-      "com.yushifishish.emojichat.EmojiChatServer"
-    ],
     "modmenu": [
       "com.yushifishish.emojichat.client.ModMenuIntegration"
     ]

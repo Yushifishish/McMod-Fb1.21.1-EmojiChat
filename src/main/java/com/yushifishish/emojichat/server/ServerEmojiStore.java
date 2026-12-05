@@ -15,15 +15,24 @@ import net.minecraft.world.level.storage.LevelResource;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.AbstractMap;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 public final class ServerEmojiStore {
+	private static final int PER_TICK = 4;
+
 	private final Map<String, byte[]> emojis = new LinkedHashMap<>();
+	private final Map<UUID, Deque<Map.Entry<String, byte[]>>> pending = new HashMap<>();
 	private Path directory;
 	private MinecraftServer server;
 
@@ -34,7 +43,7 @@ public final class ServerEmojiStore {
 		try {
 			Files.createDirectories(this.directory);
 			try (Stream<Path> files = Files.list(this.directory)) {
-				files.filter(path -> path.getFileName().toString().endsWith(".png"))
+				files.filter(path -> EmojiRules.extensionOfFile(path.getFileName().toString()) != null)
 						.sorted()
 						.forEach(this::readFile);
 			}
@@ -77,6 +86,9 @@ public final class ServerEmojiStore {
 			player.sendSystemMessage(Component.translatable("emoji-chat.message.library_full"));
 			return;
 		}
+		if (this.directory == null) {
+			return;
+		}
 		this.emojis.put(name, data);
 		try {
 			Files.write(this.directory.resolve(name + "." + EmojiRules.extensionOf(data)), data);
@@ -96,14 +108,48 @@ public final class ServerEmojiStore {
 			return;
 		}
 		ServerPlayNetworking.send(player, new EmojiLibraryPayload(new ArrayList<>(this.emojis.keySet())));
+		Deque<Map.Entry<String, byte[]>> queue = new ArrayDeque<>();
 		for (Map.Entry<String, byte[]> entry : this.emojis.entrySet()) {
-			ServerPlayNetworking.send(player, new EmojiSyncPayload(entry.getKey(), entry.getValue()));
+			queue.add(new AbstractMap.SimpleImmutableEntry<>(entry.getKey(), entry.getValue()));
 		}
+		this.pending.put(player.getUUID(), queue);
+	}
+
+	public void tick(MinecraftServer server) {
+		if (this.pending.isEmpty()) {
+			return;
+		}
+		Iterator<Map.Entry<UUID, Deque<Map.Entry<String, byte[]>>>> iterator = this.pending.entrySet().iterator();
+		while (iterator.hasNext()) {
+			Map.Entry<UUID, Deque<Map.Entry<String, byte[]>>> entry = iterator.next();
+			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+			if (player == null) {
+				iterator.remove();
+				continue;
+			}
+			Deque<Map.Entry<String, byte[]>> queue = entry.getValue();
+			int sent = 0;
+			while (sent < PER_TICK && !queue.isEmpty()) {
+				Map.Entry<String, byte[]> next = queue.poll();
+				if (next != null && ServerPlayNetworking.canSend(player, EmojiSyncPayload.TYPE)) {
+					ServerPlayNetworking.send(player, new EmojiSyncPayload(next.getKey(), next.getValue()));
+				}
+				sent++;
+			}
+			if (queue.isEmpty()) {
+				iterator.remove();
+			}
+		}
+	}
+
+	public void forget(ServerPlayer player) {
+		this.pending.remove(player.getUUID());
 	}
 
 	public int list(CommandSourceStack source) {
 		List<String> names = new ArrayList<>(this.emojis.keySet());
-		source.sendSuccess(() -> Component.translatable("emoji-chat.command.list", names.size(), String.join(", ", names)), false);
+		source.sendSuccess(() -> Component.translatable("emoji-chat.command.list",
+				names.size(), String.join(", ", names)), false);
 		return names.size();
 	}
 
@@ -113,6 +159,9 @@ public final class ServerEmojiStore {
 		}
 		this.load(this.server);
 		source.sendSuccess(() -> Component.translatable("emoji-chat.command.reload", this.emojis.size()), true);
+		for (ServerPlayer player : this.server.getPlayerList().getPlayers()) {
+			this.sendAll(player);
+		}
 		return this.emojis.size();
 	}
 }

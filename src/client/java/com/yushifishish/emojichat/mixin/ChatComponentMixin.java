@@ -19,6 +19,9 @@ public class ChatComponentMixin {
             argsOnly = true,
             ordinal = 0)
     private Component emojiChat$transform(Component message) {
+        if (message.getString().indexOf('[') < 0) {
+            return message;
+        }
         return EmojiMarkers.transform(message);
     }
 

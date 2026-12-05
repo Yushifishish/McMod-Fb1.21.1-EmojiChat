@@ -28,12 +28,16 @@ public final class EmojiPackImporter {
             ResourceManager manager = Minecraft.getInstance().getResourceManager();
             Map<ResourceLocation, Resource> found = manager.listResources("emoji",
                     location -> EmojiRules.extensionOfFile(location.getPath()) != null);
+            Set<String> existing = new LinkedHashSet<>();
+            for (EmojiFiles.Entry entry : EmojiFiles.list()) {
+                existing.add(entry.name());
+            }
             Set<String> seen = new LinkedHashSet<>();
             for (ResourceLocation location : found.keySet()) {
                 String path = location.getPath();
                 String fileName = path.substring(path.lastIndexOf('/') + 1);
                 String name = EmojiRules.stripExtension(fileName);
-                if (name == null || !EmojiRules.isValidName(name) || !seen.add(name) || EmojiFiles.find(name) != null) {
+                if (name == null || !EmojiRules.isValidName(name) || !seen.add(name) || existing.contains(name)) {
                     continue;
                 }
                 importer.queue.add(location);

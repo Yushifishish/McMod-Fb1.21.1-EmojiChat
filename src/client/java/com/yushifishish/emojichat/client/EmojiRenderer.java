@@ -15,6 +15,9 @@ public final class EmojiRenderer {
     }
 
     public static boolean hasMarker(FormattedCharSequence sequence) {
+        if (!EmojiMarkers.hasAny()) {
+            return false;
+        }
         boolean[] found = {false};
         sequence.accept((index, style, codepoint) -> {
             if (EmojiMarkers.isMarker((char) codepoint)) {
