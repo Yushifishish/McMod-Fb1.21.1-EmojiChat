@@ -106,5 +106,7 @@
   "emoji-chat.ui.ban_short": "禁",
   "emoji-chat.ui.unban_short": "解",
   "emoji-chat.ui.import_pack": "パックから",
-  "emoji-chat.ui.import_pack_done": "パックから %s 個読み込みました"
+  "emoji-chat.ui.import_pack_done": "パックから %s 個読み込みました",
+  "emoji-chat.command.help10": "/yushifishish emojichat server list — サーバーの絵文字一覧",
+  "emoji-chat.command.help11": "/yushifishish emojichat server reload — サーバー絵文字を再読み込み（権限 2）"
 }

@@ -50,7 +50,7 @@ Fabric 1.21.1 的聊天表情模组。在聊天框输入 `[` 会像指令补全�
 | `/yushifishish emojichat add <名字>` | 把表情存进本地库 |
 | `/yushifishish emojichat help` | 帮助 |
 
-服务端另有 `/yushifishish emojichat list` 和 `/yushifishish emojichat reload`（reload 需要权限等级 2）。
+服务端管理命令单独放在 `server` 下：`/yushifishish emojichat server list`、`/yushifishish emojichat server reload`（reload 需要权限等级 2）。
 
 ## 配置
 

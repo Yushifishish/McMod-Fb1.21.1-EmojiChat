@@ -30,7 +30,7 @@ import java.util.List;
 public class EmojiManagerScreen extends Screen {
     private static final int PINK = 0xFFFF7AB8;
     private static final int WHITE = 0xFFFFFFFF;
-    private static final int YELLOW = 0xFFFFD966;
+    private static final int CYAN = 0xFF55FFFF;
     private static final int GREY = 0xFFA8ADB8;
     private static final int DIM = 0xFF6E7480;
     private static final int LEFT_BG = 0xFF1A1D24;
@@ -141,7 +141,7 @@ public class EmojiManagerScreen extends Screen {
         bx += this.font.width("FishishOuO");
         guiGraphics.drawString(this.font, " & ", bx, fy, DIM);
         bx += this.font.width(" & ");
-        guiGraphics.drawString(this.font, "skaegg", bx, fy, YELLOW);
+        guiGraphics.drawString(this.font, "skaegg", bx, fy, CYAN);
     }
 
     private void renderRight(GuiGraphics guiGraphics, int leftW, int mouseX, int mouseY) {

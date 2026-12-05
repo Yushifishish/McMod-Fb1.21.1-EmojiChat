@@ -187,7 +187,7 @@ public final class EmojiCommands {
     }
 
     private static int help(FabricClientCommandSource source) {
-        for (int i = 1; i <= 9; i++) {
+        for (int i = 1; i <= 11; i++) {
             source.sendFeedback(Component.translatable("emoji-chat.command.help" + i).withStyle(ChatFormatting.GRAY));
         }
         return 1;
