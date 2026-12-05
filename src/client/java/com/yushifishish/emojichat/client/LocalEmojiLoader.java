@@ -32,7 +32,7 @@ public final class LocalEmojiLoader {
         }
         int[] loaded = {0};
         try (Stream<Path> paths = Files.list(folder)) {
-            paths.filter(path -> path.getFileName().toString().toLowerCase().endsWith(".png"))
+            paths.filter(path -> EmojiRules.extensionOfFile(path.getFileName().toString()) != null)
                     .forEach(path -> {
                         if (readFile(path)) {
                             loaded[0]++;
@@ -46,8 +46,8 @@ public final class LocalEmojiLoader {
 
     private static boolean readFile(Path path) {
         String fileName = path.getFileName().toString();
-        String name = fileName.substring(0, fileName.length() - 4);
-        if (!EmojiRules.isValidName(name)) {
+        String name = EmojiRules.stripExtension(fileName);
+        if (name == null || !EmojiRules.isValidName(name)) {
             EmojiChat.LOGGER.warn("Skipped invalid emoji name: {}", fileName);
             return false;
         }

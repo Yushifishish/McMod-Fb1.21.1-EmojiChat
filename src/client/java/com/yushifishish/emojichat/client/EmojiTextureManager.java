@@ -20,7 +20,7 @@ public class EmojiTextureManager {
     private static final Map<String, byte[]> ORIGINAL_DATA = new ConcurrentHashMap<>();
 
     public static void put(String name, byte[] data) {
-        if (!EmojiRules.isValidName(name) || !EmojiRules.isValidPng(data)) {
+        if (!EmojiRules.isValidName(name) || !EmojiRules.isValidImage(data)) {
             return;
         }
         try {

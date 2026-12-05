@@ -1,18 +1,27 @@
 package com.yushifishish.emojichat.client.ui;
 
+import com.mojang.blaze3d.platform.NativeImage;
+import com.yushifishish.emojichat.EmojiChat;
+import com.yushifishish.emojichat.EmojiRules;
+import com.yushifishish.emojichat.client.EmojiChatClient;
+import com.yushifishish.emojichat.client.EmojiChatConfig;
 import com.yushifishish.emojichat.client.EmojiFiles;
 import com.yushifishish.emojichat.client.EmojiTextureManager;
 import com.yushifishish.emojichat.client.EmojiUsage;
 import com.yushifishish.emojichat.client.LocalEmojiLoader;
+import me.shedaniel.autoconfig.AutoConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
+import java.io.ByteArrayInputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -29,10 +38,12 @@ public class EmojiManagerScreen extends Screen {
     private static final int ACCENT = 0xFF3A6EA8;
     private static final int DANGER = 0xFFB34A4A;
     private static final int ROW_H = 36;
+    private static final int BOX = 96;
 
     private static final int MODE_NONE = 0;
     private static final int MODE_MANAGE = 1;
     private static final int MODE_ADD = 2;
+    private static final int MODE_ADD_CONSENT = 3;
     private static final int MODE_OTHERS = 5;
 
     private static final String[] BUTTON_KEYS = {
@@ -47,7 +58,9 @@ public class EmojiManagerScreen extends Screen {
     private int mode = MODE_NONE;
     private int scroll;
     private List<EmojiFiles.Entry> entries = List.of();
-    private EditBox importBox;
+    private EditBox nameBox;
+    private Path pickedFile;
+    private ResourceLocation previewId;
     private String pendingDelete = "";
     private long pendingDeleteAt;
     private String toast = "";
@@ -66,14 +79,12 @@ public class EmojiManagerScreen extends Screen {
     @Override
     protected void init() {
         this.entries = EmojiFiles.list();
-        int leftW = this.leftWidth();
-        int boxX = leftW + 14;
-        this.importBox = new EditBox(this.font, boxX, 84,
-                Math.max(60, this.width - boxX - 96), 18,
-                Component.translatable("emoji-chat.ui.import_hint"));
-        this.importBox.setMaxLength(512);
-        this.importBox.setVisible(false);
-        this.addRenderableWidget(this.importBox);
+        int centerX = this.leftWidth() + (this.width - this.leftWidth()) / 2;
+        this.nameBox = new EditBox(this.font, centerX - 90, 172, 180, 18,
+                Component.translatable("emoji-chat.ui.name"));
+        this.nameBox.setMaxLength(EmojiRules.MAX_NAME_LENGTH);
+        this.nameBox.setVisible(false);
+        this.addRenderableWidget(this.nameBox);
     }
 
     private int leftWidth() {
@@ -91,7 +102,8 @@ public class EmojiManagerScreen extends Screen {
         this.renderLeft(guiGraphics, leftW, mouseX, mouseY);
         this.renderRight(guiGraphics, leftW, mouseX, mouseY);
 
-        this.importBox.setVisible(this.mode == MODE_ADD);
+        boolean showName = this.mode == MODE_ADD && this.pickedFile != null;
+        this.nameBox.setVisible(showName);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.renderToast(guiGraphics);
     }
@@ -110,12 +122,11 @@ public class EmojiManagerScreen extends Screen {
             int bh = 22;
             boolean hovered = inside(mouseX, mouseY, bx, by, bw, bh);
             boolean active = (i == 0 && this.mode == MODE_MANAGE)
-                    || (i == 1 && this.mode == MODE_ADD)
+                    || (i == 1 && (this.mode == MODE_ADD || this.mode == MODE_ADD_CONSENT))
                     || (i == 4 && this.mode == MODE_OTHERS);
             guiGraphics.fill(bx, by, bx + bw, by + bh, active ? ACCENT : (hovered ? 0xFF2C3340 : 0xFF232833));
             guiGraphics.fill(bx, by, bx + bw, by + 1, 0xFF3D4450);
-            Component label = Component.translatable(BUTTON_KEYS[i]);
-            guiGraphics.drawString(this.font, label, bx + 8, by + (bh - 8) / 2, WHITE);
+            guiGraphics.drawString(this.font, Component.translatable(BUTTON_KEYS[i]), bx + 8, by + 7, WHITE, true);
         }
 
         int fy = this.height - 18;
@@ -132,7 +143,8 @@ public class EmojiManagerScreen extends Screen {
     private void renderRight(GuiGraphics guiGraphics, int leftW, int mouseX, int mouseY) {
         switch (this.mode) {
             case MODE_MANAGE -> this.renderList(guiGraphics, leftW, mouseX, mouseY);
-            case MODE_ADD -> this.renderAdd(guiGraphics, leftW, mouseX, mouseY);
+            case MODE_ADD -> this.renderUpload(guiGraphics, leftW, mouseX, mouseY);
+            case MODE_ADD_CONSENT -> this.renderUploadConsent(guiGraphics, leftW, mouseX, mouseY);
             case MODE_NONE -> {
                 Component empty = Component.translatable("emoji-chat.ui.empty").withStyle(ChatFormatting.ITALIC);
                 guiGraphics.drawCenteredString(this.font, empty,
@@ -169,7 +181,7 @@ public class EmojiManagerScreen extends Screen {
             if (texture != null) {
                 guiGraphics.blit(texture, x + 5, y + 6, 0, 0, 24, 24, 24, 24);
             }
-            guiGraphics.drawString(this.font, entry.format(), x + 36, y + 6, DIM);
+            guiGraphics.drawString(this.font, "." + entry.format().toLowerCase(), x + 36, y + 6, PINK);
             guiGraphics.drawString(this.font, entry.name(), x + 36, y + 18, WHITE);
 
             boolean pending = entry.name().equals(this.pendingDelete);
@@ -190,32 +202,65 @@ public class EmojiManagerScreen extends Screen {
         }
     }
 
-    private void renderAdd(GuiGraphics guiGraphics, int leftW, int mouseX, int mouseY) {
-        int x = leftW + 14;
-        int w = this.width - x - 14;
-        guiGraphics.drawString(this.font, Component.translatable("emoji-chat.ui.add_hint"),
-                x, 30, GREY);
-        guiGraphics.drawString(this.font, Component.translatable("emoji-chat.ui.add_hint2"),
-                x, 46, DIM);
-        guiGraphics.drawString(this.font, Component.translatable("emoji-chat.ui.import_hint"),
-                x, 68, DIM);
+    private void renderUpload(GuiGraphics guiGraphics, int leftW, int mouseX, int mouseY) {
+        int centerX = leftW + (this.width - leftW) / 2;
+        int boxX = centerX - BOX / 2;
+        int boxY = 46;
 
-        int buttonX = x + w - 74;
-        boolean hovered = inside(mouseX, mouseY, buttonX, 82, 74, 20);
-        guiGraphics.fill(buttonX, 82, buttonX + 74, 102, hovered ? ACCENT : 0xFF232833);
-        Component label = Component.translatable("emoji-chat.ui.import");
-        guiGraphics.drawString(this.font, label, buttonX + (74 - this.font.width(label)) / 2, 88, WHITE);
+        guiGraphics.drawCenteredString(this.font, Component.translatable("emoji-chat.ui.legal"),
+                centerX, 24, DIM);
+
+        guiGraphics.fill(boxX - 1, boxY - 1, boxX + BOX + 1, boxY + BOX + 1, 0xFF3A3F4B);
+        guiGraphics.fill(boxX, boxY, boxX + BOX, boxY + BOX, 0xFF1B1F27);
+        if (this.pickedFile == null) {
+            guiGraphics.drawCenteredString(this.font, Component.translatable("emoji-chat.ui.pick"),
+                    centerX, boxY + BOX / 2 - 4, GREY);
+        } else if (this.previewId != null) {
+            guiGraphics.blit(this.previewId, boxX, boxY, 0, 0, BOX, BOX, BOX, BOX);
+        }
+
+        String sizeText = this.pickedFile == null ? "—" : sizeLabel();
+        String formatText = this.pickedFile == null ? "—" : "." + extensionLabel();
+        guiGraphics.drawString(this.font, sizeText, boxX - 10 - this.font.width(sizeText), boxY + BOX / 2 - 4, WHITE);
+        guiGraphics.drawString(this.font, formatText, boxX + BOX + 10, boxY + BOX / 2 - 4, PINK);
+
+        guiGraphics.drawCenteredString(this.font, Component.translatable("emoji-chat.ui.formats"),
+                centerX, boxY + BOX + 10, DIM);
+
+        int nameY = boxY + BOX + 30;
+        if (this.pickedFile != null) {
+            guiGraphics.drawString(this.font, Component.translatable("emoji-chat.ui.name"),
+                    centerX - 90, nameY - 10, DIM);
+        }
+
+        int buttonY = nameY + 26;
+        this.drawButton(guiGraphics, centerX - 84, buttonY, 80, 20,
+                Component.translatable("emoji-chat.ui.done"), ACCENT,
+                inside(mouseX, mouseY, centerX - 84, buttonY, 80, 20));
+        this.drawButton(guiGraphics, centerX + 4, buttonY, 80, 20,
+                Component.translatable("emoji-chat.ui.cancel"), 0xFF2C3340,
+                inside(mouseX, mouseY, centerX + 4, buttonY, 80, 20));
     }
 
-    private void renderToast(GuiGraphics guiGraphics) {
-        if (this.toast.isEmpty() || Util.getMillis() > this.toastAt) {
-            return;
+    private void renderUploadConsent(GuiGraphics guiGraphics, int leftW, int mouseX, int mouseY) {
+        int centerX = leftW + (this.width - leftW) / 2;
+        guiGraphics.drawCenteredString(this.font, Component.translatable("emoji-chat.upload.title"),
+                centerX, 30, PINK);
+        int y = 60;
+        for (int i = 1; i <= 5; i++) {
+            guiGraphics.drawCenteredString(this.font, Component.translatable("emoji-chat.upload.line" + i),
+                    centerX, y, 0xFFD0D4DC);
+            y += 16;
         }
-        int w = this.font.width(this.toast) + 12;
-        int x = (this.width - w) / 2;
-        int y = this.height - 34;
-        guiGraphics.fill(x, y, x + w, y + 14, 0xC0000000);
-        guiGraphics.drawString(this.font, this.toast, x + 6, y + 3, WHITE);
+        int buttonY = y + 14;
+        this.drawButton(guiGraphics, centerX - 84, buttonY, 168, 20,
+                Component.translatable("emoji-chat.consent.accept"), ACCENT,
+                inside(mouseX, mouseY, centerX - 84, buttonY, 168, 20));
+    }
+
+    private void drawButton(GuiGraphics guiGraphics, int x, int y, int w, int h, Component label, int color, boolean hovered) {
+        guiGraphics.fill(x, y, x + w, y + h, hovered ? 0xFF4A7FBC : color);
+        guiGraphics.drawString(this.font, label, x + (w - this.font.width(label)) / 2, y + (h - 8) / 2, WHITE);
     }
 
     private void drawSmallButton(GuiGraphics guiGraphics, int x, int y, int w, int h,
@@ -238,9 +283,9 @@ public class EmojiManagerScreen extends Screen {
                 return true;
             }
         }
+
         if (this.mode == MODE_MANAGE) {
-            int maxRows = this.visibleRows;
-            for (int i = 0; i < maxRows; i++) {
+            for (int i = 0; i < this.visibleRows; i++) {
                 int index = this.scroll + i;
                 if (index >= this.entries.size()) {
                     break;
@@ -259,14 +304,36 @@ public class EmojiManagerScreen extends Screen {
                 }
             }
         }
-        if (this.mode == MODE_ADD) {
-            int x = leftW + 14;
-            int w = this.width - x - 14;
-            if (inside(mouseX, mouseY, x + w - 74, 82, 74, 20)) {
-                this.doImport();
+
+        if (this.mode == MODE_ADD_CONSENT) {
+            int centerX = leftW + (this.width - leftW) / 2;
+            if (inside(mouseX, mouseY, centerX - 84, 60 + 5 * 16 + 14, 168, 20)) {
+                EmojiChatClient.config().acceptedUploadTerms = true;
+                AutoConfig.getConfigHolder(EmojiChatConfig.class).save();
+                this.mode = MODE_ADD;
                 return true;
             }
         }
+
+        if (this.mode == MODE_ADD) {
+            int centerX = leftW + (this.width - leftW) / 2;
+            int boxX = centerX - BOX / 2;
+            if (inside(mouseX, mouseY, boxX, 46, BOX, BOX)) {
+                this.minecraft.setScreen(new EmojiFilePickerScreen(this));
+                return true;
+            }
+            int nameY = 46 + BOX + 30;
+            int buttonY = nameY + 26;
+            if (inside(mouseX, mouseY, centerX - 84, buttonY, 80, 20)) {
+                this.finishUpload();
+                return true;
+            }
+            if (inside(mouseX, mouseY, centerX + 4, buttonY, 80, 20)) {
+                this.cancelUpload();
+                return true;
+            }
+        }
+
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
@@ -290,8 +357,12 @@ public class EmojiManagerScreen extends Screen {
                 this.mode = MODE_MANAGE;
             }
             case 1 -> {
-                this.mode = MODE_ADD;
-                this.importBox.setValue("");
+                if (EmojiChatClient.config().acceptedUploadTerms) {
+                    this.mode = MODE_ADD;
+                    this.entries = EmojiFiles.list();
+                } else {
+                    this.mode = MODE_ADD_CONSENT;
+                }
             }
             case 2 -> this.openFolder();
             case 3 -> this.refresh();
@@ -314,19 +385,73 @@ public class EmojiManagerScreen extends Screen {
         this.toast(Component.translatable("emoji-chat.ui.refreshed").getString());
     }
 
-    private void doImport() {
-        String value = this.importBox.getValue().trim();
+    public void setPickedFile(Path path) {
+        this.pickedFile = path;
         try {
-            Path source = Path.of(value);
-            if (EmojiFiles.importFrom(source)) {
-                LocalEmojiLoader.reload();
-                this.entries = EmojiFiles.list();
-                this.toast(Component.translatable("emoji-chat.ui.imported", value).getString());
-            } else {
-                this.toast(Component.translatable("emoji-chat.ui.import_failed", value).getString());
+            byte[] data = Files.readAllBytes(path);
+            NativeImage image = NativeImage.read(new ByteArrayInputStream(data));
+            if (this.previewId != null) {
+                Minecraft.getInstance().getTextureManager().release(this.previewId);
             }
+            this.previewId = EmojiChat.id("preview");
+            Minecraft.getInstance().getTextureManager().register(this.previewId, new DynamicTexture(image));
+            String stem = EmojiRules.stripExtension(path.getFileName().toString());
+            this.nameBox.setValue(stem == null ? "" : stem);
         } catch (Exception e) {
-            this.toast(Component.translatable("emoji-chat.ui.import_failed", value).getString());
+            this.toast(Component.translatable("emoji-chat.ui.import_failed", path.toString()).getString());
+        }
+    }
+
+    private String extensionLabel() {
+        if (this.pickedFile == null) {
+            return "";
+        }
+        String extension = EmojiRules.extensionOfFile(this.pickedFile.getFileName().toString());
+        return extension == null ? "" : extension.toUpperCase();
+    }
+
+    private String sizeLabel() {
+        if (this.pickedFile == null) {
+            return "—";
+        }
+        try {
+            long bytes = Files.size(this.pickedFile);
+            if (bytes < 1024) {
+                return bytes + "B";
+            }
+            if (bytes < 1024 * 1024) {
+                return (bytes / 1024) + "kB";
+            }
+            return String.format("%.1fMB", bytes / 1024.0 / 1024.0);
+        } catch (Exception e) {
+            return "—";
+        }
+    }
+
+    private void finishUpload() {
+        if (this.pickedFile == null) {
+            return;
+        }
+        String name = this.nameBox.getValue().trim();
+        if (EmojiFiles.importAs(this.pickedFile, name)) {
+            LocalEmojiLoader.reload();
+            this.entries = EmojiFiles.list();
+            this.toast(Component.translatable("emoji-chat.ui.added", name).getString());
+            this.cancelUpload();
+            this.mode = MODE_MANAGE;
+        } else {
+            this.toast(Component.translatable("emoji-chat.ui.add_failed").getString());
+        }
+    }
+
+    private void cancelUpload() {
+        this.pickedFile = null;
+        if (this.previewId != null) {
+            Minecraft.getInstance().getTextureManager().release(this.previewId);
+            this.previewId = null;
+        }
+        if (this.nameBox != null) {
+            this.nameBox.setValue("");
         }
     }
 
@@ -359,8 +484,20 @@ public class EmojiManagerScreen extends Screen {
         this.toastAt = Util.getMillis() + 2500L;
     }
 
+    private void renderToast(GuiGraphics guiGraphics) {
+        if (this.toast.isEmpty() || Util.getMillis() > this.toastAt) {
+            return;
+        }
+        int w = this.font.width(this.toast) + 12;
+        int x = (this.width - w) / 2;
+        int y = this.height - 34;
+        guiGraphics.fill(x, y, x + w, y + 14, 0xC0000000);
+        guiGraphics.drawString(this.font, this.toast, x + 6, y + 3, WHITE);
+    }
+
     @Override
     public void onClose() {
+        this.cancelUpload();
         EmojiUsage.save();
         this.minecraft.setScreen(this.parent);
     }

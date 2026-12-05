@@ -28,20 +28,34 @@ public final class EmojiFiles {
             return entries;
         }
         try (Stream<Path> stream = Files.list(folder)) {
-            stream.filter(path -> path.getFileName().toString().toLowerCase().endsWith(".png"))
+            stream.filter(path -> EmojiRules.extensionOfFile(path.getFileName().toString()) != null)
                     .sorted(Comparator.comparing(path -> path.getFileName().toString(), String.CASE_INSENSITIVE_ORDER))
                     .forEach(path -> {
                         String fileName = path.getFileName().toString();
-                        entries.add(new Entry(fileName.substring(0, fileName.length() - 4), path, "PNG"));
+                        entries.add(new Entry(EmojiRules.stripExtension(fileName), path,
+                                EmojiRules.extensionOfFile(fileName).toUpperCase()));
                     });
         } catch (IOException ignored) {
         }
         return entries;
     }
 
+    public static Entry find(String name) {
+        for (Entry entry : list()) {
+            if (entry.name().equals(name)) {
+                return entry;
+            }
+        }
+        return null;
+    }
+
     public static boolean delete(String name) {
+        Entry entry = find(name);
+        if (entry == null) {
+            return false;
+        }
         try {
-            return Files.deleteIfExists(folder().resolve(name + ".png"));
+            return Files.deleteIfExists(entry.path());
         } catch (IOException e) {
             return false;
         }
@@ -51,38 +65,37 @@ public final class EmojiFiles {
         if (!EmojiRules.isValidName(newName) || newName.equals(oldName)) {
             return false;
         }
-        Path source = folder().resolve(oldName + ".png");
-        Path target = folder().resolve(newName + ".png");
-        if (!Files.exists(source) || Files.exists(target)) {
+        Entry entry = find(oldName);
+        if (entry == null || find(newName) != null) {
             return false;
         }
+        String fileName = entry.path().getFileName().toString();
+        String extension = EmojiRules.extensionOfFile(fileName);
+        Path target = entry.path().resolveSibling(newName + "." + extension);
         try {
-            Files.move(source, target);
+            Files.move(entry.path(), target);
             return true;
         } catch (IOException e) {
             return false;
         }
     }
 
-    public static boolean importFrom(Path source) {
-        if (source == null || !Files.isRegularFile(source)) {
+    public static boolean importAs(Path source, String name) {
+        if (source == null || !Files.isRegularFile(source) || !EmojiRules.isValidName(name)) {
             return false;
         }
-        String fileName = source.getFileName().toString();
-        if (!fileName.toLowerCase().endsWith(".png")) {
+        String extension = EmojiRules.extensionOfFile(source.getFileName().toString());
+        if (extension == null || find(name) != null) {
             return false;
         }
-        String name = fileName.substring(0, fileName.length() - 4);
-        if (!EmojiRules.isValidName(name)) {
-            return false;
-        }
-        Path target = folder().resolve(name + ".png");
-        if (Files.exists(target)) {
-            return false;
-        }
+        Path target = folder().resolve(name + "." + extension);
         try {
+            byte[] data = Files.readAllBytes(source);
+            if (!EmojiRules.isValidImage(data)) {
+                return false;
+            }
             Files.createDirectories(folder());
-            Files.copy(source, target);
+            Files.write(target, data);
             return true;
         } catch (IOException e) {
             return false;

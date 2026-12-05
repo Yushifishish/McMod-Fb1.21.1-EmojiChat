@@ -45,14 +45,14 @@ public final class ServerEmojiStore {
 
 	private void readFile(Path path) {
 		String fileName = path.getFileName().toString();
-		String name = fileName.substring(0, fileName.length() - 4);
-		if (!EmojiRules.isValidName(name) || this.emojis.size() >= EmojiRules.MAX_EMOJIS) {
+		String name = EmojiRules.stripExtension(fileName);
+		if (name == null || !EmojiRules.isValidName(name) || this.emojis.size() >= EmojiRules.MAX_EMOJIS) {
 			EmojiChat.LOGGER.warn("Skipped invalid server emoji: {}", fileName);
 			return;
 		}
 		try {
 			byte[] data = Files.readAllBytes(path);
-			if (EmojiRules.isValidPng(data)) {
+			if (EmojiRules.isValidImage(data)) {
 				this.emojis.put(name, data);
 			}
 		} catch (IOException e) {
@@ -63,7 +63,7 @@ public final class ServerEmojiStore {
 	public void accept(ServerPlayer player, EmojiUploadPayload payload) {
 		String name = payload.name();
 		byte[] data = payload.data();
-		if (!EmojiRules.isValidName(name) || !EmojiRules.isValidPng(data)) {
+		if (!EmojiRules.isValidName(name) || !EmojiRules.isValidImage(data)) {
 			return;
 		}
 		byte[] existing = this.emojis.get(name);
@@ -79,7 +79,7 @@ public final class ServerEmojiStore {
 		}
 		this.emojis.put(name, data);
 		try {
-			Files.write(this.directory.resolve(name + ".png"), data);
+			Files.write(this.directory.resolve(name + "." + EmojiRules.extensionOf(data)), data);
 		} catch (IOException e) {
 			EmojiChat.LOGGER.error("Failed to save server emoji {}", name, e);
 		}

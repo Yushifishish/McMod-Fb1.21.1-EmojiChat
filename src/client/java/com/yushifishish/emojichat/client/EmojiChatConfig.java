@@ -26,4 +26,10 @@ public class EmojiChatConfig implements ConfigData {
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = 5)
 	public int menuScrollSpeed = 2;
+
+	@ConfigEntry.Gui.Tooltip
+	public boolean acceptedTerms = false;
+
+	@ConfigEntry.Gui.Tooltip
+	public boolean acceptedUploadTerms = false;
 }

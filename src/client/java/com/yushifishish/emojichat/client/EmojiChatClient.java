@@ -6,10 +6,13 @@ import com.yushifishish.emojichat.network.EmojiUploadPayload;
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
 import net.fabricmc.api.ClientModInitializer;
+import com.yushifishish.emojichat.client.ui.EmojiConsentScreen;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.screens.TitleScreen;
 
 import java.util.List;
 import java.util.regex.Matcher;
@@ -18,6 +21,7 @@ import java.util.regex.Pattern;
 public class EmojiChatClient implements ClientModInitializer {
     private static final Pattern TOKEN = Pattern.compile("\\[([^\\[\\]]{1,32})\\]");
     private static EmojiChatConfig config;
+    private static boolean consentShown;
 
     public static EmojiChatConfig config() {
         if (config == null) {
@@ -54,6 +58,13 @@ public class EmojiChatClient implements ClientModInitializer {
                         () -> uploadMissing(payload.names())));
 
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> LocalEmojiLoader.loadFromFolder());
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (!consentShown && client.screen instanceof TitleScreen && !config().acceptedTerms) {
+                consentShown = true;
+                client.setScreen(new EmojiConsentScreen(client.screen));
+            }
+        });
 
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> EmojiUsage.save());
 
