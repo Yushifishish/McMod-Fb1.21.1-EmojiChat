@@ -46,12 +46,13 @@ public class EmojiViewScreen extends Screen {
     }
 
     private void addToLibrary() {
+        String target = EmojiTextureManager.stripSelfOwner(this.emojiName);
         byte[] data = EmojiTextureManager.getOriginal(this.emojiName);
         if (data == null) {
             return;
         }
-        if (EmojiFiles.write(this.emojiName, data)) {
-            this.status = Component.translatable("emoji-chat.ui.added", this.emojiName).getString();
+        if (EmojiFiles.write(target, data)) {
+            this.status = Component.translatable("emoji-chat.ui.added", target).getString();
             com.yushifishish.emojichat.client.LocalEmojiLoader.reload();
         } else {
             this.status = Component.translatable("emoji-chat.ui.add_failed").getString();

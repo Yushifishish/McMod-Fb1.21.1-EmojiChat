@@ -129,7 +129,35 @@ public class EmojiTextureManager {
 
     private static String resolve(String name) {
         String alias = ALIASES.get(name);
-        return alias == null ? name : alias;
+        if (alias != null) {
+            return alias;
+        }
+        if (TEXTURES.containsKey(name)) {
+            return name;
+        }
+        int at = name.lastIndexOf('@');
+        if (at > 0) {
+            String prefix = name.substring(0, at);
+            String owner = name.substring(at + 1);
+            Minecraft minecraft = Minecraft.getInstance();
+            String self = minecraft.player == null ? "" : minecraft.player.getGameProfile().getName();
+            if (!self.isEmpty() && owner.equals(self) && TEXTURES.containsKey(prefix)) {
+                return prefix;
+            }
+        }
+        return name;
+    }
+
+    public static String stripSelfOwner(String name) {
+        int at = name.lastIndexOf('@');
+        if (at > 0) {
+            Minecraft minecraft = Minecraft.getInstance();
+            String self = minecraft.player == null ? "" : minecraft.player.getGameProfile().getName();
+            if (!self.isEmpty() && name.substring(at + 1).equals(self)) {
+                return name.substring(0, at);
+            }
+        }
+        return name;
     }
     public static String ownerOf(String name) { return OWNERS.getOrDefault(resolve(name), ""); }
     public static List<String> getAllNames() { return new ArrayList<>(TEXTURES.keySet()); }

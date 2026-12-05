@@ -179,8 +179,30 @@ public final class ServerEmojiStore {
 			this.banned.add(profile.getId());
 		}
 		this.bannedNames.add(name.toLowerCase(java.util.Locale.ROOT));
+		java.util.List<String> owned = new java.util.ArrayList<>();
+		for (String key : this.emojis.keySet()) {
+			UUID owner = this.owners.get(key);
+			String ownerName = this.ownerNames.get(key);
+			boolean match = profile != null && profile.getId().equals(owner);
+			if (!match && ownerName != null) {
+				match = ownerName.equalsIgnoreCase(name);
+			}
+			if (match) {
+				owned.add(key);
+			}
+		}
+		for (String ownedName : owned) {
+			this.emojis.remove(ownedName);
+			this.owners.remove(ownedName);
+			this.ownerNames.remove(ownedName);
+			deleteFile(ownedName);
+			broadcastRemove(ownedName);
+		}
+		saveOwners();
+		saveOwnerNames();
 		saveBanned();
-		source.sendSuccess(() -> Component.translatable("emoji-chat.message.player_banned", name), true);
+		int removed = owned.size();
+		source.sendSuccess(() -> Component.translatable("emoji-chat.message.player_banned", name, removed), true);
 		return 1;
 	}
 

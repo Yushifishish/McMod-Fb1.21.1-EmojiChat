@@ -116,6 +116,7 @@ public class EmojiChatClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             EmojiUsage.save();
             EmojiTextureManager.clear();
+            EmojiSeen.clear();
         });
 
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> LocalEmojiLoader.loadFromFolder());

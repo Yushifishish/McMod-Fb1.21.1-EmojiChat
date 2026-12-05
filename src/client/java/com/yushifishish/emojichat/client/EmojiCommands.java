@@ -2,9 +2,6 @@ package com.yushifishish.emojichat.client;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.yushifishish.emojichat.EmojiRules;
 import com.yushifishish.emojichat.client.ui.EmojiViewScreen;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
@@ -15,13 +12,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.server.packs.resources.ResourceManager;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.concurrent.CompletableFuture;
 
 public final class EmojiCommands {
     private interface NameAction {
@@ -173,15 +168,18 @@ public final class EmojiCommands {
     }
 
     private static int see(FabricClientCommandSource source, String name) {
+        name = EmojiTextureManager.stripSelfOwner(clean(name));
         if (!EmojiTextureManager.has(name)) {
             source.sendFeedback(Component.translatable("emoji-chat.command.missing", name).withStyle(ChatFormatting.RED));
             return 0;
         }
-        Minecraft.getInstance().setScreen(new EmojiViewScreen(name));
+        final String target = name;
+        Minecraft.getInstance().execute(() -> Minecraft.getInstance().setScreen(new EmojiViewScreen(target)));
         return 1;
     }
 
     private static int add(FabricClientCommandSource source, String name) {
+        name = EmojiTextureManager.stripSelfOwner(clean(name));
         byte[] data = EmojiTextureManager.getOriginal(name);
         if (data == null) {
             source.sendFeedback(Component.translatable("emoji-chat.command.missing", name).withStyle(ChatFormatting.RED));
@@ -194,6 +192,14 @@ public final class EmojiCommands {
         }
         source.sendFeedback(Component.translatable("emoji-chat.command.add_failed", name).withStyle(ChatFormatting.RED));
         return 0;
+    }
+
+    private static String clean(String name) {
+        String value = name.trim();
+        if (value.length() > 1 && value.startsWith("[") && value.endsWith("]")) {
+            value = value.substring(1, value.length() - 1).trim();
+        }
+        return value;
     }
 
     private static int help(FabricClientCommandSource source) {
