@@ -1,5 +1,6 @@
 package com.yushifishish.emojichat.mixin;
 
+import com.yushifishish.emojichat.client.EmojiBans;
 import com.yushifishish.emojichat.client.EmojiChatClient;
 import com.yushifishish.emojichat.client.EmojiChatConfig;
 import com.yushifishish.emojichat.client.EmojiTextureManager;
@@ -295,12 +296,18 @@ public class ChatScreenMixin {
         String lower = query.toLowerCase(Locale.ROOT);
         List<String> names = new ArrayList<>();
         for (String name : EmojiTextureManager.getAllNames()) {
+            if (EmojiBans.isBanned(name)) {
+                continue;
+            }
             if (name.toLowerCase(Locale.ROOT).startsWith(lower)) {
                 names.add(name);
             }
         }
         if (names.isEmpty()) {
             for (String name : EmojiTextureManager.getAllNames()) {
+                if (EmojiBans.isBanned(name)) {
+                    continue;
+                }
                 if (name.toLowerCase(Locale.ROOT).contains(lower)) {
                     names.add(name);
                 }

@@ -38,6 +38,8 @@ public class EmojiChatClient implements ClientModInitializer {
     public void onInitializeClient() {
         config = AutoConfig.register(EmojiChatConfig.class, GsonConfigSerializer::new).getConfig();
         EmojiUsage.load();
+        EmojiBans.load();
+        EmojiCommands.register();
 
         ClientSendMessageEvents.CHAT.register(message -> {
             Matcher matcher = TOKEN.matcher(message);

@@ -80,6 +80,19 @@ public final class EmojiFiles {
         }
     }
 
+    public static boolean write(String name, byte[] data) {
+        if (!EmojiRules.isValidName(name) || !EmojiRules.isValidImage(data) || find(name) != null) {
+            return false;
+        }
+        try {
+            Files.createDirectories(folder());
+            Files.write(folder().resolve(name + "." + EmojiRules.extensionOf(data)), data);
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
     public static boolean importAs(Path source, String name) {
         if (source == null || !Files.isRegularFile(source) || !EmojiRules.isValidName(name)) {
             return false;
