@@ -2,11 +2,11 @@ package com.yushifishish.emojichat.client;
 
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
-import me.shedaniel.autoconfig.AutoConfig;
+import com.yushifishish.emojichat.client.ui.EmojiManagerScreen;
 
 public class ModMenuIntegration implements ModMenuApi {
     @Override
     public ConfigScreenFactory<?> getModConfigScreenFactory() {
-        return parent -> AutoConfig.getConfigScreen(EmojiChatConfig.class, parent).get();
+        return EmojiManagerScreen::new;
     }
 }

@@ -7,12 +7,16 @@ import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class EmojiChatClient implements ClientModInitializer {
+    private static final Pattern TOKEN = Pattern.compile("\\[([^\\[\\]]{1,32})\\]");
     private static EmojiChatConfig config;
 
     public static EmojiChatConfig config() {
@@ -29,6 +33,17 @@ public class EmojiChatClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         config = AutoConfig.register(EmojiChatConfig.class, GsonConfigSerializer::new).getConfig();
+        EmojiUsage.load();
+
+        ClientSendMessageEvents.CHAT.register(message -> {
+            Matcher matcher = TOKEN.matcher(message);
+            while (matcher.find()) {
+                String name = matcher.group(1);
+                if (EmojiTextureManager.has(name)) {
+                    EmojiUsage.increment(name);
+                }
+            }
+        });
 
         ClientPlayNetworking.registerGlobalReceiver(EmojiSyncPayload.TYPE,
                 (payload, context) -> context.client().execute(
@@ -39,6 +54,8 @@ public class EmojiChatClient implements ClientModInitializer {
                         () -> uploadMissing(payload.names())));
 
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> LocalEmojiLoader.loadFromFolder());
+
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> EmojiUsage.save());
 
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             EmojiTextureManager.clear();

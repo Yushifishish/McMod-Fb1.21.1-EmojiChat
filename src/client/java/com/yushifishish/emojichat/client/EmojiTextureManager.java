@@ -49,7 +49,22 @@ public class EmojiTextureManager {
         }
     }
 
-    public static void clear() { TEXTURES.clear(); ORIGINAL_DATA.clear(); }
+    public static void clear() {
+        TextureManager manager = Minecraft.getInstance().getTextureManager();
+        for (ResourceLocation id : TEXTURES.values()) {
+            manager.release(id);
+        }
+        TEXTURES.clear();
+        ORIGINAL_DATA.clear();
+    }
+
+    public static void remove(String name) {
+        ResourceLocation id = TEXTURES.remove(name);
+        ORIGINAL_DATA.remove(name);
+        if (id != null) {
+            Minecraft.getInstance().getTextureManager().release(id);
+        }
+    }
     public static List<String> getAllNames() { return new ArrayList<>(TEXTURES.keySet()); }
     public static ResourceLocation getTexture(String name) { return TEXTURES.get(name); }
     public static byte[] getOriginal(String name) { return ORIGINAL_DATA.get(name); }
