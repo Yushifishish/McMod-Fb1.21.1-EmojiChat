@@ -202,6 +202,16 @@ public class EmojiManagerScreen extends Screen {
                     Component.translatable("emoji-chat.ui.delete_short").getString(), true,
                     inside(mouseX, mouseY, deleteX, buttonY, 22, 16));
         }
+
+        if (this.entries.size() > maxRows) {
+            int barX = x + 1;
+            int trackHeight = maxRows * ROW_H - 2;
+            int total = this.entries.size();
+            int thumbHeight = Math.max(10, trackHeight * maxRows / total);
+            int thumbY = top + (trackHeight - thumbHeight) * this.scroll / Math.max(1, total - maxRows);
+            guiGraphics.fill(barX, top, barX + 2, top + trackHeight, 0x40FFFFFF);
+            guiGraphics.fill(barX, thumbY, barX + 2, thumbY + thumbHeight, 0xFFA0A0A0);
+        }
     }
 
     private void renderUpload(GuiGraphics guiGraphics, int leftW, int mouseX, int mouseY) {

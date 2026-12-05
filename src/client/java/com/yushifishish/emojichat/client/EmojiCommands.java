@@ -41,8 +41,8 @@ public final class EmojiCommands {
                                     .then(ClientCommandManager.literal("menu")
                                             .executes(context -> menu(context.getSource())))
                                     .then(packNode())
-                                    .then(nameNode("ban", (source, name) -> ban(source, name, true)))
-                                    .then(nameNode("permit", (source, name) -> ban(source, name, false)))
+                                    .then(nameNodeWithSuggestions("ban", (source, name) -> ban(source, name, true), false))
+                                    .then(nameNodeWithSuggestions("permit", (source, name) -> ban(source, name, false), true))
                                     .then(nameNode("see", EmojiCommands::see))
                                     .then(nameNode("add", EmojiCommands::add))
                                     .then(ClientCommandManager.literal("?")
@@ -70,17 +70,24 @@ public final class EmojiCommands {
     private static LiteralArgumentBuilder<FabricClientCommandSource> nameNode(String literal, NameAction action) {
         return ClientCommandManager.literal(literal)
                 .then(ClientCommandManager.argument("name", StringArgumentType.greedyString())
-                        .suggests(EmojiCommands::suggestNames)
                         .executes(context -> action.run(context.getSource(),
                                 StringArgumentType.getString(context, "name"))));
     }
 
-    private static CompletableFuture<Suggestions> suggestNames(CommandContext<FabricClientCommandSource> context,
-                                                               SuggestionsBuilder builder) {
-        for (String name : EmojiTextureManager.getAllNames()) {
-            builder.suggest(name);
-        }
-        return builder.buildFuture();
+    private static LiteralArgumentBuilder<FabricClientCommandSource> nameNodeWithSuggestions(
+            String literal, NameAction action, boolean onlyBanned) {
+        return ClientCommandManager.literal(literal)
+                .then(ClientCommandManager.argument("name", StringArgumentType.greedyString())
+                        .suggests((context, builder) -> {
+                            for (String name : EmojiTextureManager.getAllNames()) {
+                                if (EmojiBans.isBanned(name) == onlyBanned) {
+                                    builder.suggest(name);
+                                }
+                            }
+                            return builder.buildFuture();
+                        })
+                        .executes(context -> action.run(context.getSource(),
+                                StringArgumentType.getString(context, "name"))));
     }
 
     private static int list(FabricClientCommandSource source) {
@@ -112,7 +119,8 @@ public final class EmojiCommands {
     }
 
     private static int menu(FabricClientCommandSource source) {
-        Minecraft.getInstance().setScreen(new EmojiManagerScreen(null));
+        Minecraft client = Minecraft.getInstance();
+        client.execute(() -> client.setScreen(new EmojiManagerScreen(null)));
         return 1;
     }
 
