@@ -3,9 +3,11 @@ package com.yushifishish.emojichat.client.ui;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.yushifishish.emojichat.EmojiChat;
 import com.yushifishish.emojichat.EmojiRules;
+import com.yushifishish.emojichat.client.EmojiBans;
 import com.yushifishish.emojichat.client.EmojiChatClient;
 import com.yushifishish.emojichat.client.EmojiChatConfig;
 import com.yushifishish.emojichat.client.EmojiFiles;
+import com.yushifishish.emojichat.client.EmojiPackImporter;
 import com.yushifishish.emojichat.client.EmojiTextureManager;
 import com.yushifishish.emojichat.client.EmojiUsage;
 import com.yushifishish.emojichat.client.LocalEmojiLoader;
@@ -147,6 +149,7 @@ public class EmojiManagerScreen extends Screen {
             case MODE_MANAGE -> this.renderList(guiGraphics, leftW, mouseX, mouseY);
             case MODE_ADD -> this.renderUpload(guiGraphics, leftW, mouseX, mouseY);
             case MODE_ADD_CONSENT -> this.renderUploadConsent(guiGraphics, leftW, mouseX, mouseY);
+            case MODE_OTHERS -> this.renderSettings(guiGraphics, leftW, mouseX, mouseY);
             case MODE_NONE -> {
                 Component empty = Component.translatable("emoji-chat.ui.empty").withStyle(ChatFormatting.ITALIC);
                 guiGraphics.drawCenteredString(this.font, empty,
@@ -183,8 +186,9 @@ public class EmojiManagerScreen extends Screen {
             if (texture != null) {
                 guiGraphics.blit(texture, x + 5, y + 6, 0, 0, 24, 24, 24, 24);
             }
+            boolean banned = EmojiBans.isBanned(entry.name());
             guiGraphics.drawString(this.font, "." + entry.format().toLowerCase(), x + 36, y + 6, PINK);
-            guiGraphics.drawString(this.font, entry.name(), x + 36, y + 18, WHITE);
+            guiGraphics.drawString(this.font, entry.name(), x + 36, y + 18, banned ? 0xFF6E7480 : WHITE);
 
             boolean pending = entry.name().equals(this.pendingDelete);
             String usage = pending
@@ -192,9 +196,13 @@ public class EmojiManagerScreen extends Screen {
                     : Component.translatable("emoji-chat.ui.use_times", EmojiUsage.get(entry.name())).getString();
             guiGraphics.drawString(this.font, usage, x + w - 148, y + 13, pending ? 0xFFFF8080 : GREY);
 
+            int banX = x + w - 84;
             int editX = x + w - 58;
             int deleteX = x + w - 32;
             int buttonY = y + 10;
+            this.drawSmallButton(guiGraphics, banX, buttonY, 22, 16,
+                    Component.translatable(banned ? "emoji-chat.ui.unban_short" : "emoji-chat.ui.ban_short").getString(),
+                    false, inside(mouseX, mouseY, banX, buttonY, 22, 16));
             this.drawSmallButton(guiGraphics, editX, buttonY, 22, 16,
                     Component.translatable("emoji-chat.ui.edit_short").getString(), false,
                     inside(mouseX, mouseY, editX, buttonY, 22, 16));
@@ -246,12 +254,15 @@ public class EmojiManagerScreen extends Screen {
         }
 
         int buttonY = nameY + 26;
-        this.drawButton(guiGraphics, centerX - 84, buttonY, 80, 20,
+        this.drawButton(guiGraphics, centerX - 126, buttonY, 76, 20,
+                Component.translatable("emoji-chat.ui.import_pack"), 0xFF2C3340,
+                inside(mouseX, mouseY, centerX - 126, buttonY, 76, 20));
+        this.drawButton(guiGraphics, centerX - 42, buttonY, 76, 20,
                 Component.translatable("emoji-chat.ui.done"), ACCENT,
-                inside(mouseX, mouseY, centerX - 84, buttonY, 80, 20));
-        this.drawButton(guiGraphics, centerX + 4, buttonY, 80, 20,
+                inside(mouseX, mouseY, centerX - 42, buttonY, 76, 20));
+        this.drawButton(guiGraphics, centerX + 42, buttonY, 76, 20,
                 Component.translatable("emoji-chat.ui.cancel"), 0xFF2C3340,
-                inside(mouseX, mouseY, centerX + 4, buttonY, 80, 20));
+                inside(mouseX, mouseY, centerX + 42, buttonY, 76, 20));
     }
 
     private void renderUploadConsent(GuiGraphics guiGraphics, int leftW, int mouseX, int mouseY) {
@@ -268,6 +279,79 @@ public class EmojiManagerScreen extends Screen {
         this.drawButton(guiGraphics, centerX - 84, buttonY, 168, 20,
                 Component.translatable("emoji-chat.consent.accept"), ACCENT,
                 inside(mouseX, mouseY, centerX - 84, buttonY, 168, 20));
+    }
+
+    private static final int SETTING_START = 18;
+    private static final int SETTING_ROW = 30;
+
+    private void renderSettings(GuiGraphics guiGraphics, int leftW, int mouseX, int mouseY) {
+        EmojiChatConfig config = EmojiChatClient.config();
+        int x = leftW + 16;
+        int w = this.width - x - 16;
+        int y = SETTING_START;
+
+        guiGraphics.drawString(this.font, Component.translatable("emoji-chat.ui.setting_style"), x, y + 5, WHITE);
+        int styleX = x + w - 164;
+        this.drawButton(guiGraphics, styleX, y, 78, 18, Component.translatable("emoji-chat.ui.classic"),
+                config.menuStyle == EmojiChatConfig.MenuStyle.CLASSIC ? ACCENT : 0xFF2C3340,
+                inside(mouseX, mouseY, styleX, y, 78, 18));
+        this.drawButton(guiGraphics, styleX + 84, y, 78, 18, Component.translatable("emoji-chat.ui.compact"),
+                config.menuStyle == EmojiChatConfig.MenuStyle.COMPACT ? ACCENT : 0xFF2C3340,
+                inside(mouseX, mouseY, styleX + 84, y, 78, 18));
+
+        this.drawStepper(guiGraphics, x, y + SETTING_ROW, w,
+                Component.translatable("emoji-chat.ui.setting_scroll").getString(),
+                String.valueOf(config.menuScrollSpeed), mouseX, mouseY);
+        this.drawStepper(guiGraphics, x, y + SETTING_ROW * 2, w,
+                Component.translatable("emoji-chat.ui.setting_scale").getString(),
+                config.emojiScalePercent + "%", mouseX, mouseY);
+        this.drawStepper(guiGraphics, x, y + SETTING_ROW * 3, w,
+                Component.translatable("emoji-chat.ui.setting_padding").getString(),
+                String.valueOf(config.emojiPaddingLines), mouseX, mouseY);
+
+        this.drawToggle(guiGraphics, x, y + SETTING_ROW * 4, w,
+                Component.translatable("emoji-chat.ui.setting_suggest").getString(),
+                config.enableEmojiSuggestions, mouseX, mouseY);
+        this.drawToggle(guiGraphics, x, y + SETTING_ROW * 5, w,
+                Component.translatable("emoji-chat.ui.setting_upload").getString(),
+                config.autoUploadOnJoin, mouseX, mouseY);
+    }
+
+    private void drawStepper(GuiGraphics guiGraphics, int x, int y, int w, String label, String value,
+                             int mouseX, int mouseY) {
+        guiGraphics.drawString(this.font, label, x, y + 5, WHITE);
+        int minusX = x + w - 96;
+        int plusX = x + w - 26;
+        this.drawSmallButton(guiGraphics, minusX, y, 20, 16, "-", false,
+                inside(mouseX, mouseY, minusX, y, 20, 16));
+        this.drawSmallButton(guiGraphics, plusX, y, 20, 16, "+", false,
+                inside(mouseX, mouseY, plusX, y, 20, 16));
+        int valueX = minusX + 24;
+        int valueW = plusX - valueX;
+        guiGraphics.drawString(this.font, value, valueX + (valueW - this.font.width(value)) / 2, y + 4, GREY);
+    }
+
+    private void drawToggle(GuiGraphics guiGraphics, int x, int y, int w, String label, boolean on,
+                            int mouseX, int mouseY) {
+        guiGraphics.drawString(this.font, label, x, y + 5, WHITE);
+        int bx = x + w - 60;
+        this.drawButton(guiGraphics, bx, y, 60, 18,
+                Component.translatable(on ? "emoji-chat.ui.on" : "emoji-chat.ui.off"),
+                on ? ACCENT : 0xFF2C3340, inside(mouseX, mouseY, bx, y, 60, 18));
+    }
+
+    private void saveConfig() {
+        AutoConfig.getConfigHolder(EmojiChatConfig.class).save();
+    }
+
+    private void importPack() {
+        EmojiPackImporter importer = EmojiPackImporter.scan();
+        while (!importer.done()) {
+            importer.step(32);
+        }
+        LocalEmojiLoader.reload();
+        this.entries = EmojiFiles.list();
+        this.toast(Component.translatable("emoji-chat.ui.import_pack_done", importer.imported()).getString());
     }
 
     private void drawButton(GuiGraphics guiGraphics, int x, int y, int w, int h, Component label, int color, boolean hovered) {
@@ -304,8 +388,13 @@ public class EmojiManagerScreen extends Screen {
                 }
                 EmojiFiles.Entry entry = this.entries.get(index);
                 int y = this.listY + i * ROW_H;
+                int banX = this.listX + this.listW - 84;
                 int editX = this.listX + this.listW - 58;
                 int deleteX = this.listX + this.listW - 32;
+                if (inside(mouseX, mouseY, banX, y + 10, 22, 16)) {
+                    EmojiBans.set(entry.name(), !EmojiBans.isBanned(entry.name()));
+                    return true;
+                }
                 if (inside(mouseX, mouseY, editX, y + 10, 22, 16)) {
                     this.minecraft.setScreen(new EmojiRenameScreen(this, entry.name()));
                     return true;
@@ -336,12 +425,79 @@ public class EmojiManagerScreen extends Screen {
             }
             int nameY = 46 + BOX + 30;
             int buttonY = nameY + 26;
-            if (inside(mouseX, mouseY, centerX - 84, buttonY, 80, 20)) {
+            if (inside(mouseX, mouseY, centerX - 126, buttonY, 76, 20)) {
+                this.importPack();
+                return true;
+            }
+            if (inside(mouseX, mouseY, centerX - 42, buttonY, 76, 20)) {
                 this.finishUpload();
                 return true;
             }
-            if (inside(mouseX, mouseY, centerX + 4, buttonY, 80, 20)) {
+            if (inside(mouseX, mouseY, centerX + 42, buttonY, 76, 20)) {
                 this.cancelUpload();
+                return true;
+            }
+        }
+
+        if (this.mode == MODE_OTHERS) {
+            EmojiChatConfig config = EmojiChatClient.config();
+            int x = leftW + 16;
+            int w = this.width - x - 16;
+            int styleX = x + w - 164;
+            if (inside(mouseX, mouseY, styleX, SETTING_START, 78, 18)) {
+                config.menuStyle = EmojiChatConfig.MenuStyle.CLASSIC;
+                this.saveConfig();
+                return true;
+            }
+            if (inside(mouseX, mouseY, styleX + 84, SETTING_START, 78, 18)) {
+                config.menuStyle = EmojiChatConfig.MenuStyle.COMPACT;
+                this.saveConfig();
+                return true;
+            }
+            int minusX = x + w - 96;
+            int plusX = x + w - 26;
+            int row1 = SETTING_START + SETTING_ROW;
+            int row2 = SETTING_START + SETTING_ROW * 2;
+            int row3 = SETTING_START + SETTING_ROW * 3;
+            if (inside(mouseX, mouseY, minusX, row1, 20, 16)) {
+                config.menuScrollSpeed = Math.max(1, config.menuScrollSpeed - 1);
+                this.saveConfig();
+                return true;
+            }
+            if (inside(mouseX, mouseY, plusX, row1, 20, 16)) {
+                config.menuScrollSpeed = Math.min(5, config.menuScrollSpeed + 1);
+                this.saveConfig();
+                return true;
+            }
+            if (inside(mouseX, mouseY, minusX, row2, 20, 16)) {
+                config.emojiScalePercent = Math.max(100, config.emojiScalePercent - 50);
+                this.saveConfig();
+                return true;
+            }
+            if (inside(mouseX, mouseY, plusX, row2, 20, 16)) {
+                config.emojiScalePercent = Math.min(500, config.emojiScalePercent + 50);
+                this.saveConfig();
+                return true;
+            }
+            if (inside(mouseX, mouseY, minusX, row3, 20, 16)) {
+                config.emojiPaddingLines = Math.max(0, config.emojiPaddingLines - 1);
+                this.saveConfig();
+                return true;
+            }
+            if (inside(mouseX, mouseY, plusX, row3, 20, 16)) {
+                config.emojiPaddingLines = Math.min(4, config.emojiPaddingLines + 1);
+                this.saveConfig();
+                return true;
+            }
+            int toggleX = x + w - 60;
+            if (inside(mouseX, mouseY, toggleX, SETTING_START + SETTING_ROW * 4, 60, 18)) {
+                config.enableEmojiSuggestions = !config.enableEmojiSuggestions;
+                this.saveConfig();
+                return true;
+            }
+            if (inside(mouseX, mouseY, toggleX, SETTING_START + SETTING_ROW * 5, 60, 18)) {
+                config.autoUploadOnJoin = !config.autoUploadOnJoin;
+                this.saveConfig();
                 return true;
             }
         }

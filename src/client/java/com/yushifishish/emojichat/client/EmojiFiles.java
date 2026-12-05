@@ -69,8 +69,10 @@ public final class EmojiFiles {
         if (entry == null || find(newName) != null) {
             return false;
         }
-        String fileName = entry.path().getFileName().toString();
-        String extension = EmojiRules.extensionOfFile(fileName);
+        String extension = EmojiRules.extensionOfFile(entry.path().getFileName().toString());
+        if (extension == null) {
+            return false;
+        }
         Path target = entry.path().resolveSibling(newName + "." + extension);
         try {
             Files.move(entry.path(), target);

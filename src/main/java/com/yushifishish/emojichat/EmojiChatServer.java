@@ -23,10 +23,12 @@ public class EmojiChatServer implements DedicatedServerModInitializer {
 				(handler, sender, server) -> store.sendAll(handler.getPlayer()));
 
 		CommandRegistrationCallback.EVENT.register(
-				(dispatcher, context, selection) -> dispatcher.register(Commands.literal("emojichat")
-						.then(Commands.literal("list").executes(source -> store.list(source.getSource())))
-						.then(Commands.literal("reload")
-								.requires(source -> source.hasPermission(2))
-								.executes(source -> store.reload(source.getSource())))));
+				(dispatcher, context, selection) -> dispatcher.register(Commands.literal("yushifishish")
+						.then(Commands.literal("emojichat")
+								.then(Commands.literal("list")
+										.executes(source -> store.list(source.getSource())))
+								.then(Commands.literal("reload")
+										.requires(source -> source.hasPermission(2))
+										.executes(source -> store.reload(source.getSource()))))));
 	}
 }

@@ -5,6 +5,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 public final class EmojiRenderer {
     private static boolean drawing;
@@ -41,10 +43,11 @@ public final class EmojiRenderer {
                     int size = Math.max(9, Math.round(9.0F * EmojiChatClient.config().emojiScalePercent / 100.0F));
                     String name = EmojiMarkers.nameOf(character);
                     ResourceLocation texture = name == null ? null : EmojiTextureManager.getTexture(name);
+                    int offsetY = (size - 9) / 2;
                     if (texture != null) {
-                        int offsetY = (size - 9) / 2;
                         guiGraphics.blit(texture, cursor[0], y - offsetY, 0, 0, size, size, size, size);
                     }
+                    emojiChat$recordHit(guiGraphics, name, cursor[0], y - offsetY, size);
                     cursor[0] += size;
                     currentStyle[0] = style;
                 } else {
@@ -63,6 +66,18 @@ public final class EmojiRenderer {
         } finally {
             drawing = false;
         }
+    }
+
+    private static void emojiChat$recordHit(GuiGraphics guiGraphics, String name, int x, int y, int size) {
+        if (name == null) {
+            return;
+        }
+        Matrix4f matrix = guiGraphics.pose().last().pose();
+        Vector3f position = new Vector3f(x, y, 0.0F);
+        matrix.transformPosition(position);
+        float scale = (float) Math.hypot(matrix.m00(), matrix.m01());
+        EmojiHitAreas.add(name, Math.round(position.x), Math.round(position.y),
+                Math.round(size * scale), Math.round(size * scale));
     }
 
     private static void flush(GuiGraphics guiGraphics, Font font, StringBuilder buffer, Style style,

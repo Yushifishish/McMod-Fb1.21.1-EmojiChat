@@ -1,11 +1,15 @@
 package com.yushifishish.emojichat.mixin;
 
+import com.yushifishish.emojichat.client.EmojiHitAreas;
 import com.yushifishish.emojichat.client.EmojiMarkers;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ChatComponent.class)
 public class ChatComponentMixin {
@@ -16,5 +20,17 @@ public class ChatComponentMixin {
             ordinal = 0)
     private Component emojiChat$transform(Component message) {
         return EmojiMarkers.transform(message);
+    }
+
+    @Inject(method = "render", at = @At("HEAD"))
+    private void emojiChat$beginHits(GuiGraphics guiGraphics, int tickCount, int mouseX, int mouseY,
+                                     boolean focused, CallbackInfo ci) {
+        EmojiHitAreas.begin();
+    }
+
+    @Inject(method = "render", at = @At("TAIL"))
+    private void emojiChat$endHits(GuiGraphics guiGraphics, int tickCount, int mouseX, int mouseY,
+                                   boolean focused, CallbackInfo ci) {
+        EmojiHitAreas.end();
     }
 }

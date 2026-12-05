@@ -1,10 +1,12 @@
 package com.yushifishish.emojichat.mixin;
 
 import com.yushifishish.emojichat.client.EmojiBans;
+import com.yushifishish.emojichat.client.EmojiHitAreas;
 import com.yushifishish.emojichat.client.EmojiChatClient;
 import com.yushifishish.emojichat.client.EmojiChatConfig;
 import com.yushifishish.emojichat.client.EmojiSuggestion;
 import com.yushifishish.emojichat.client.EmojiTextureManager;
+import com.yushifishish.emojichat.client.ui.EmojiViewScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -80,6 +82,14 @@ public class ChatScreenMixin {
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void emojiChat$mouseClicked(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
+        if (button == 0) {
+            String hit = EmojiHitAreas.hit(mouseX, mouseY);
+            if (hit != null) {
+                Minecraft.getInstance().setScreen(new EmojiViewScreen(hit));
+                cir.setReturnValue(true);
+                return;
+            }
+        }
         if (!EmojiSuggestion.open || !this.emojiChat$inside(mouseX, mouseY)) {
             return;
         }

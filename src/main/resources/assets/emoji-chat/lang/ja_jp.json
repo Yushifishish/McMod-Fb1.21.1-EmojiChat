@@ -92,5 +92,19 @@
   "text.autoconfig.emoji-chat.option.emojiScalePercent": "絵文字の大きさ",
   "text.autoconfig.emoji-chat.option.emojiScalePercent.@Tooltip": "チャット内の 9px 行高に対する表示倍率（100〜500）",
   "text.autoconfig.emoji-chat.option.emojiPaddingLines": "絵文字の余白行数",
-  "text.autoconfig.emoji-chat.option.emojiPaddingLines.@Tooltip": "絵文字ブロックの上下に空ける空白行数（0〜4）"
+  "text.autoconfig.emoji-chat.option.emojiPaddingLines.@Tooltip": "絵文字ブロックの上下に空ける空白行数（0〜4）",
+  "emoji-chat.ui.setting_style": "メニュー表示",
+  "emoji-chat.ui.setting_scroll": "スクロール速度",
+  "emoji-chat.ui.setting_scale": "絵文字の大きさ",
+  "emoji-chat.ui.setting_padding": "余白行数",
+  "emoji-chat.ui.setting_suggest": "絵文字候補",
+  "emoji-chat.ui.setting_upload": "参加時に自動アップロード",
+  "emoji-chat.ui.classic": "クラシック",
+  "emoji-chat.ui.compact": "コンパクト",
+  "emoji-chat.ui.on": "オン",
+  "emoji-chat.ui.off": "オフ",
+  "emoji-chat.ui.ban_short": "禁",
+  "emoji-chat.ui.unban_short": "解",
+  "emoji-chat.ui.import_pack": "パックから",
+  "emoji-chat.ui.import_pack_done": "パックから %s 個読み込みました"
 }

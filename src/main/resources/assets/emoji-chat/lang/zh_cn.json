@@ -92,5 +92,19 @@
   "text.autoconfig.emoji-chat.option.emojiScalePercent": "表情大小",
   "text.autoconfig.emoji-chat.option.emojiScalePercent.@Tooltip": "聊天里表情相对 9px 行高的显示百分比（100–500）",
   "text.autoconfig.emoji-chat.option.emojiPaddingLines": "表情留白行数",
-  "text.autoconfig.emoji-chat.option.emojiPaddingLines.@Tooltip": "表情块上下各留几行空白（0–4）"
+  "text.autoconfig.emoji-chat.option.emojiPaddingLines.@Tooltip": "表情块上下各留几行空白（0–4）",
+  "emoji-chat.ui.setting_style": "菜单样式",
+  "emoji-chat.ui.setting_scroll": "滚动速度",
+  "emoji-chat.ui.setting_scale": "表情大小",
+  "emoji-chat.ui.setting_padding": "留白行数",
+  "emoji-chat.ui.setting_suggest": "表情补全",
+  "emoji-chat.ui.setting_upload": "进服自动上传",
+  "emoji-chat.ui.classic": "经典",
+  "emoji-chat.ui.compact": "紧凑",
+  "emoji-chat.ui.on": "开",
+  "emoji-chat.ui.off": "关",
+  "emoji-chat.ui.ban_short": "禁",
+  "emoji-chat.ui.unban_short": "解",
+  "emoji-chat.ui.import_pack": "从资源包导入",
+  "emoji-chat.ui.import_pack_done": "已从资源包导入 %s 个"
 }

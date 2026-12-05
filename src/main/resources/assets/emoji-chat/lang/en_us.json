@@ -92,5 +92,19 @@
   "text.autoconfig.emoji-chat.option.emojiScalePercent": "Emoji size",
   "text.autoconfig.emoji-chat.option.emojiScalePercent.@Tooltip": "Emoji size in chat as a percentage of the 9px line height (100-500)",
   "text.autoconfig.emoji-chat.option.emojiPaddingLines": "Emoji padding lines",
-  "text.autoconfig.emoji-chat.option.emojiPaddingLines.@Tooltip": "Blank lines above and below each emoji block (0-4)"
+  "text.autoconfig.emoji-chat.option.emojiPaddingLines.@Tooltip": "Blank lines above and below each emoji block (0-4)",
+  "emoji-chat.ui.setting_style": "Menu style",
+  "emoji-chat.ui.setting_scroll": "Scroll speed",
+  "emoji-chat.ui.setting_scale": "Emoji size",
+  "emoji-chat.ui.setting_padding": "Padding lines",
+  "emoji-chat.ui.setting_suggest": "Suggestions",
+  "emoji-chat.ui.setting_upload": "Upload on join",
+  "emoji-chat.ui.classic": "Classic",
+  "emoji-chat.ui.compact": "Compact",
+  "emoji-chat.ui.on": "On",
+  "emoji-chat.ui.off": "Off",
+  "emoji-chat.ui.ban_short": "Ban",
+  "emoji-chat.ui.unban_short": "Un",
+  "emoji-chat.ui.import_pack": "From packs",
+  "emoji-chat.ui.import_pack_done": "Imported %s from resource packs"
 }
