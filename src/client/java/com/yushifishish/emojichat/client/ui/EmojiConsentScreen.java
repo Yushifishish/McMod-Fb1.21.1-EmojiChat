@@ -31,7 +31,7 @@ public class EmojiConsentScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 34, 0xFFFF7AB8);
         int y = 64;
         for (int i = 1; i <= 5; i++) {
@@ -39,7 +39,6 @@ public class EmojiConsentScreen extends Screen {
                     this.width / 2, y, 0xFFD0D4DC);
             y += 16;
         }
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Override

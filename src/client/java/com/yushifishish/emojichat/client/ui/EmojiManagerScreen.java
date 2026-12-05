@@ -93,7 +93,9 @@ public class EmojiManagerScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        boolean showName = this.mode == MODE_ADD && this.pickedFile != null;
+        this.nameBox.setVisible(showName);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         int leftW = this.leftWidth();
         guiGraphics.fill(0, 0, leftW, this.height, LEFT_BG);
         guiGraphics.fill(leftW, 0, this.width, this.height, RIGHT_BG);
@@ -102,9 +104,9 @@ public class EmojiManagerScreen extends Screen {
         this.renderLeft(guiGraphics, leftW, mouseX, mouseY);
         this.renderRight(guiGraphics, leftW, mouseX, mouseY);
 
-        boolean showName = this.mode == MODE_ADD && this.pickedFile != null;
-        this.nameBox.setVisible(showName);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        if (showName) {
+            this.nameBox.render(guiGraphics, mouseX, mouseY, partialTick);
+        }
         this.renderToast(guiGraphics);
     }
 

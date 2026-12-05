@@ -66,7 +66,7 @@ public class EmojiFilePickerScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 10, 0xFFFFFFFF);
 
         int rootX = 10;
@@ -103,7 +103,6 @@ public class EmojiFilePickerScreen extends Screen {
             String label = path.getFileName().toString() + (directory ? "/" : "");
             guiGraphics.drawString(this.font, label, this.listX + 4, y + 4, directory ? 0xFFFFD966 : 0xFFE6E9EF);
         }
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Override

@@ -20,7 +20,7 @@ public class EmojiImportScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 40, 0xFFFFFFFF);
 
         int barWidth = Math.min(220, this.width - 40);
@@ -43,7 +43,6 @@ public class EmojiImportScreen extends Screen {
         } else {
             this.importer.step(4);
         }
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Override

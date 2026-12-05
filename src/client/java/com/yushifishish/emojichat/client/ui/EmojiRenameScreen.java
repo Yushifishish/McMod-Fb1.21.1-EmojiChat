@@ -45,13 +45,12 @@ public class EmojiRenameScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, this.height / 2 - 40, 0xFFFFFFFF);
         guiGraphics.drawCenteredString(this.font, Component.literal(this.oldName), this.width / 2, this.height / 2 - 26, 0xFF9AA0AA);
         if (!this.error.isEmpty()) {
             guiGraphics.drawCenteredString(this.font, Component.literal(this.error), this.width / 2, this.height / 2 + 42, 0xFFFF6B6B);
         }
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Override
