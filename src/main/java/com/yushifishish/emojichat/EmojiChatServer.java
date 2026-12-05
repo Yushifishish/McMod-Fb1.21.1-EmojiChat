@@ -31,22 +31,31 @@ public final class EmojiChatServer {
 		ServerPlayConnectionEvents.DISCONNECT.register(
 				(handler, server) -> store.forget(handler.getPlayer()));
 
-		CommandRegistrationCallback.EVENT.register(
-				(dispatcher, context, selection) -> dispatcher.register(Commands.literal("yushifishish-server")
-						.then(Commands.literal("list")
-								.executes(source -> store.list(source.getSource())))
-						.then(Commands.literal("reload")
-								.requires(source -> source.hasPermission(2))
-								.executes(source -> store.reload(source.getSource())))
-						.then(Commands.literal("ban")
-								.requires(source -> source.hasPermission(2))
-								.then(Commands.argument("player", com.mojang.brigadier.arguments.StringArgumentType.word())
-										.executes(source -> store.ban(source.getSource(),
-												com.mojang.brigadier.arguments.StringArgumentType.getString(source, "player")))))
-						.then(Commands.literal("unban")
-								.requires(source -> source.hasPermission(2))
-								.then(Commands.argument("player", com.mojang.brigadier.arguments.StringArgumentType.word())
-										.executes(source -> store.unban(source.getSource(),
-												com.mojang.brigadier.arguments.StringArgumentType.getString(source, "player")))))));
+		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
+			dispatcher.register(Commands.literal("yushifishish-server")
+					.then(withChildren(Commands.literal("emojichat"), store)));
+			dispatcher.register(withChildren(Commands.literal("ejc-s"), store));
+		});
+	}
+
+	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> withChildren(
+			com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> node,
+			ServerEmojiStore store) {
+		return node
+				.then(Commands.literal("list")
+						.executes(source -> store.list(source.getSource())))
+				.then(Commands.literal("reload")
+						.requires(source -> source.hasPermission(2))
+						.executes(source -> store.reload(source.getSource())))
+				.then(Commands.literal("ban")
+						.requires(source -> source.hasPermission(2))
+						.then(Commands.argument("player", com.mojang.brigadier.arguments.StringArgumentType.word())
+								.executes(source -> store.ban(source.getSource(),
+										com.mojang.brigadier.arguments.StringArgumentType.getString(source, "player")))))
+				.then(Commands.literal("unban")
+						.requires(source -> source.hasPermission(2))
+						.then(Commands.argument("player", com.mojang.brigadier.arguments.StringArgumentType.word())
+								.executes(source -> store.unban(source.getSource(),
+										com.mojang.brigadier.arguments.StringArgumentType.getString(source, "player")))));
 	}
 }

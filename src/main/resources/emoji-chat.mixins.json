@@ -6,8 +6,10 @@
   "client": [
     "ChatScreenMixin",
     "ChatComponentMixin",
-    "GuiMixin",
-    "GuiGraphicsMixin"
+    "GuiGraphicsMixin",
+    "GameRendererMixin"
   ],
-  "injectors": { "defaultRequire": 1 }
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

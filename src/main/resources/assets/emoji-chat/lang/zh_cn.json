@@ -113,5 +113,8 @@
   "emoji-chat.message.player_banned": "已禁止 %s 发表情",
   "emoji-chat.message.player_unbanned": "已恢复 %s 的表情权限",
   "emoji-chat.message.player_not_found": "找不到玩家：%s",
-  "emoji-chat.message.you_are_banned": "你已被禁止发表情"
+  "emoji-chat.message.you_are_banned": "你已被禁止发表情",
+  "emoji-chat.ui.preview_failed": "预览加载失败",
+  "emoji-chat.ui.add_to_library": "添加到我的库",
+  "emoji-chat.ui.close": "关闭"
 }

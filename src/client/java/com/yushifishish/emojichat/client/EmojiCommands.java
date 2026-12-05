@@ -33,24 +33,27 @@ public final class EmojiCommands {
 
     public static void register() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-            LiteralArgumentBuilder<FabricClientCommandSource> root =
-                    ClientCommandManager.literal("yushifishish")
-                            .then(ClientCommandManager.literal("emojichat")
-                                    .executes(context -> help(context.getSource()))
-                                    .then(customNode())
-                                    .then(ClientCommandManager.literal("menu")
-                                            .executes(context -> menu(context.getSource())))
-                                    .then(packNode())
-                                    .then(nameNodeWithSuggestions("ban", (source, name) -> ban(source, name, true), false))
-                                    .then(nameNodeWithSuggestions("permit", (source, name) -> ban(source, name, false), true))
-                                    .then(nameNode("see", EmojiCommands::see))
-                                    .then(nameNode("add", EmojiCommands::add))
-                                    .then(ClientCommandManager.literal("?")
-                                            .executes(context -> help(context.getSource())))
-                                    .then(ClientCommandManager.literal("help")
-                                            .executes(context -> help(context.getSource()))));
-            dispatcher.register(root);
+            dispatcher.register(ClientCommandManager.literal("yushifishish")
+                    .then(withChildren(ClientCommandManager.literal("emojichat"))));
+            dispatcher.register(withChildren(ClientCommandManager.literal("ejc")));
         });
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> withChildren(
+            LiteralArgumentBuilder<FabricClientCommandSource> node) {
+        return node.executes(context -> help(context.getSource()))
+                .then(customNode())
+                .then(ClientCommandManager.literal("menu")
+                        .executes(context -> menu(context.getSource())))
+                .then(packNode())
+                .then(nameNodeWithSuggestions("ban", (source, name) -> ban(source, name, true), false))
+                .then(nameNodeWithSuggestions("permit", (source, name) -> ban(source, name, false), true))
+                .then(nameNode("see", EmojiCommands::see))
+                .then(nameNode("add", EmojiCommands::add))
+                .then(ClientCommandManager.literal("?")
+                        .executes(context -> help(context.getSource())))
+                .then(ClientCommandManager.literal("help")
+                        .executes(context -> help(context.getSource())));
     }
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> customNode() {
@@ -70,6 +73,12 @@ public final class EmojiCommands {
     private static LiteralArgumentBuilder<FabricClientCommandSource> nameNode(String literal, NameAction action) {
         return ClientCommandManager.literal(literal)
                 .then(ClientCommandManager.argument("name", StringArgumentType.greedyString())
+                        .suggests((context, builder) -> {
+                            for (String name : EmojiSeen.names()) {
+                                builder.suggest(name);
+                            }
+                            return builder.buildFuture();
+                        })
                         .executes(context -> action.run(context.getSource(),
                                 StringArgumentType.getString(context, "name"))));
     }

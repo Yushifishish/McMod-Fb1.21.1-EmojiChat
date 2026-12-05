@@ -49,6 +49,7 @@ public final class ServerEmojiStore {
 	private final Map<String, String> ownerNames = new HashMap<>();
 	private final Map<UUID, Deque<Map.Entry<String, byte[]>>> pending = new HashMap<>();
 	private final Set<UUID> banned = new HashSet<>();
+	private final Set<String> bannedNames = new HashSet<>();
 	private Path directory;
 	private MinecraftServer server;
 
@@ -119,6 +120,19 @@ public final class ServerEmojiStore {
 
 	private void loadBanned() {
 		this.banned.clear();
+		this.bannedNames.clear();
+		Path namesPath = this.directory.resolve("banned-names.json");
+		if (Files.exists(namesPath)) {
+			try (Reader reader = Files.newBufferedReader(namesPath, StandardCharsets.UTF_8)) {
+				Type type = new TypeToken<java.util.List<String>>() {
+				}.getType();
+				java.util.List<String> loaded = GSON.fromJson(reader, type);
+				if (loaded != null) {
+					this.bannedNames.addAll(loaded);
+				}
+			} catch (Exception ignored) {
+			}
+		}
 		Path path = this.directory.resolve("banned-players.json");
 		if (!Files.exists(path)) {
 			return;
@@ -143,12 +157,16 @@ public final class ServerEmojiStore {
 		if (this.directory == null) {
 			return;
 		}
+		Type type = new TypeToken<java.util.List<String>>() {
+		}.getType();
+		try (Writer writer = Files.newBufferedWriter(this.directory.resolve("banned-names.json"), StandardCharsets.UTF_8)) {
+			GSON.toJson(new java.util.ArrayList<>(this.bannedNames), type, writer);
+		} catch (Exception ignored) {
+		}
 		java.util.List<String> out = new java.util.ArrayList<>();
 		for (UUID id : this.banned) {
 			out.add(id.toString());
 		}
-		Type type = new TypeToken<java.util.List<String>>() {
-		}.getType();
 		try (Writer writer = Files.newBufferedWriter(this.directory.resolve("banned-players.json"), StandardCharsets.UTF_8)) {
 			GSON.toJson(out, type, writer);
 		} catch (Exception ignored) {
@@ -157,11 +175,10 @@ public final class ServerEmojiStore {
 
 	public int ban(CommandSourceStack source, String name) {
 		com.mojang.authlib.GameProfile profile = this.server.getProfileCache().get(name).orElse(null);
-		if (profile == null) {
-			source.sendFailure(Component.translatable("emoji-chat.message.player_not_found", name));
-			return 0;
+		if (profile != null) {
+			this.banned.add(profile.getId());
 		}
-		this.banned.add(profile.getId());
+		this.bannedNames.add(name.toLowerCase(java.util.Locale.ROOT));
 		saveBanned();
 		source.sendSuccess(() -> Component.translatable("emoji-chat.message.player_banned", name), true);
 		return 1;
@@ -169,11 +186,10 @@ public final class ServerEmojiStore {
 
 	public int unban(CommandSourceStack source, String name) {
 		com.mojang.authlib.GameProfile profile = this.server.getProfileCache().get(name).orElse(null);
-		if (profile == null) {
-			source.sendFailure(Component.translatable("emoji-chat.message.player_not_found", name));
-			return 0;
+		if (profile != null) {
+			this.banned.remove(profile.getId());
 		}
-		this.banned.remove(profile.getId());
+		this.bannedNames.remove(name.toLowerCase(java.util.Locale.ROOT));
 		saveBanned();
 		source.sendSuccess(() -> Component.translatable("emoji-chat.message.player_unbanned", name), true);
 		return 1;
@@ -217,7 +233,8 @@ public final class ServerEmojiStore {
 		if (!EmojiRules.isValidName(name) || !EmojiRules.isValidImage(data)) {
 			return;
 		}
-		if (this.banned.contains(player.getUUID())) {
+		if (this.banned.contains(player.getUUID())
+				|| this.bannedNames.contains(player.getGameProfile().getName().toLowerCase(java.util.Locale.ROOT))) {
 			player.sendSystemMessage(Component.translatable("emoji-chat.message.you_are_banned"));
 			return;
 		}
@@ -254,7 +271,8 @@ public final class ServerEmojiStore {
 		if (!EmojiRules.isValidName(newName) || oldName.equals(newName)) {
 			return;
 		}
-		if (this.banned.contains(player.getUUID())) {
+		if (this.banned.contains(player.getUUID())
+				|| this.bannedNames.contains(player.getGameProfile().getName().toLowerCase(java.util.Locale.ROOT))) {
 			player.sendSystemMessage(Component.translatable("emoji-chat.message.you_are_banned"));
 			return;
 		}

@@ -113,5 +113,8 @@
   "emoji-chat.message.player_banned": "%s は絵文字をアップロードできなくなりました",
   "emoji-chat.message.player_unbanned": "%s のアップロードを再許可しました",
   "emoji-chat.message.player_not_found": "プレイヤーが見つかりません：%s",
-  "emoji-chat.message.you_are_banned": "あなたは絵文字をアップロードできません"
+  "emoji-chat.message.you_are_banned": "あなたは絵文字をアップロードできません",
+  "emoji-chat.ui.preview_failed": "プレビューを読み込めません",
+  "emoji-chat.ui.add_to_library": "ライブラリに追加",
+  "emoji-chat.ui.close": "閉じる"
 }

@@ -113,5 +113,8 @@
   "emoji-chat.message.player_banned": "%s can no longer upload emojis",
   "emoji-chat.message.player_unbanned": "%s can upload emojis again",
   "emoji-chat.message.player_not_found": "Player not found: %s",
-  "emoji-chat.message.you_are_banned": "You are not allowed to upload emojis"
+  "emoji-chat.message.you_are_banned": "You are not allowed to upload emojis",
+  "emoji-chat.ui.preview_failed": "Failed to load preview",
+  "emoji-chat.ui.add_to_library": "Add to my library",
+  "emoji-chat.ui.close": "Close"
 }

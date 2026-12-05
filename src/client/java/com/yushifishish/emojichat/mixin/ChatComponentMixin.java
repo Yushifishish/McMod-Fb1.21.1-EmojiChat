@@ -2,6 +2,7 @@ package com.yushifishish.emojichat.mixin;
 
 import com.yushifishish.emojichat.client.EmojiHitAreas;
 import com.yushifishish.emojichat.client.EmojiMarkers;
+import com.yushifishish.emojichat.client.EmojiSeen;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.network.chat.Component;
@@ -19,9 +20,11 @@ public class ChatComponentMixin {
             argsOnly = true,
             ordinal = 0)
     private Component emojiChat$transform(Component message) {
-        if (message.getString().indexOf('[') < 0) {
+        String flat = message.getString();
+        if (flat.indexOf('[') < 0) {
             return message;
         }
+        EmojiSeen.record(flat);
         return EmojiMarkers.transform(message);
     }
 
