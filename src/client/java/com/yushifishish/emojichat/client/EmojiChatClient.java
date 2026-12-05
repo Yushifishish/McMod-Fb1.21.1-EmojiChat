@@ -6,6 +6,9 @@ import com.yushifishish.emojichat.network.EmojiUploadPayload;
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
+import net.fabricmc.loader.api.FabricLoader;
 import com.yushifishish.emojichat.EmojiChat;
 import com.yushifishish.emojichat.client.ui.EmojiConsentScreen;
 import com.yushifishish.emojichat.client.ui.EmojiManagerScreen;
@@ -15,6 +18,8 @@ import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.PackType;
 
 import java.util.List;
 import java.util.regex.Matcher;
@@ -44,6 +49,13 @@ public class EmojiChatClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         config = AutoConfig.register(EmojiChatConfig.class, GsonConfigSerializer::new).getConfig();
+
+        FabricLoader loader = FabricLoader.getInstance();
+        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerBuiltinResourcePack(
+                EmojiChat.id("emoji_pack"),
+                loader.getModContainer(EmojiChat.MOD_ID).orElseThrow(),
+                Component.literal("Emoji Chat Example Pack"),
+                ResourcePackActivationType.ALWAYS_ENABLED);
         EmojiUsage.load();
         EmojiBans.load();
         EmojiCommands.register();
@@ -66,7 +78,16 @@ public class EmojiChatClient implements ClientModInitializer {
                 (payload, context) -> context.client().execute(
                         () -> uploadMissing(payload.names())));
 
-        ClientLifecycleEvents.CLIENT_STARTED.register(client -> LocalEmojiLoader.loadFromFolder());
+        ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
+            LocalEmojiLoader.loadFromFolder();
+            if (config().acceptedTerms && EmojiFiles.list().isEmpty()) {
+                EmojiPackImporter importer = EmojiPackImporter.scan();
+                while (!importer.done()) {
+                    importer.step(32);
+                }
+                LocalEmojiLoader.reload();
+            }
+        });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (openMenuRequested) {
