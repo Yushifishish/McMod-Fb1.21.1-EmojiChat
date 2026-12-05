@@ -2,8 +2,10 @@ package com.yushifishish.emojichat.client;
 
 import com.yushifishish.emojichat.EmojiRules;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentContents;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.PlainTextContents;
+import net.minecraft.network.chat.contents.TranslatableContents;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -40,14 +42,34 @@ public final class EmojiMarkers {
     }
 
     public static Component transform(Component component) {
-        if (!(component.getContents() instanceof PlainTextContents plain)) {
-            return component;
-        }
-        String text = replace(plain.text());
-        MutableComponent copy = Component.literal(text).setStyle(component.getStyle());
+        MutableComponent copy = copyContents(component);
         for (Component sibling : component.getSiblings()) {
             copy.append(transform(sibling));
         }
+        return copy;
+    }
+
+    private static MutableComponent copyContents(Component component) {
+        ComponentContents contents = component.getContents();
+        if (contents instanceof PlainTextContents plain) {
+            MutableComponent copy = Component.literal(replace(plain.text()));
+            copy.setStyle(component.getStyle());
+            return copy;
+        }
+        if (contents instanceof TranslatableContents translatable) {
+            Object[] args = translatable.getArgs();
+            Object[] replaced = new Object[args.length];
+            for (int i = 0; i < args.length; i++) {
+                Object arg = args[i];
+                replaced[i] = arg instanceof Component child ? transform(child) : arg;
+            }
+            MutableComponent copy = MutableComponent.create(new TranslatableContents(
+                    translatable.getKey(), translatable.getFallback(), replaced));
+            copy.setStyle(component.getStyle());
+            return copy;
+        }
+        MutableComponent copy = component.plainCopy();
+        copy.setStyle(component.getStyle());
         return copy;
     }
 
