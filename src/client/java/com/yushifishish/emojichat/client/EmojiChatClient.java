@@ -6,7 +6,9 @@ import com.yushifishish.emojichat.network.EmojiUploadPayload;
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
 import net.fabricmc.api.ClientModInitializer;
+import com.yushifishish.emojichat.EmojiChat;
 import com.yushifishish.emojichat.client.ui.EmojiConsentScreen;
+import com.yushifishish.emojichat.client.ui.EmojiManagerScreen;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
@@ -22,12 +24,17 @@ public class EmojiChatClient implements ClientModInitializer {
     private static final Pattern TOKEN = Pattern.compile("\\[([^\\[\\]]{1,32})\\]");
     private static EmojiChatConfig config;
     private static boolean consentShown;
+    private static boolean openMenuRequested;
 
     public static EmojiChatConfig config() {
         if (config == null) {
             config = new EmojiChatConfig();
         }
         return config;
+    }
+
+    public static void requestMenu() {
+        openMenuRequested = true;
     }
 
     public static boolean suggestionsEnabled() {
@@ -62,6 +69,14 @@ public class EmojiChatClient implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> LocalEmojiLoader.loadFromFolder());
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (openMenuRequested) {
+                openMenuRequested = false;
+                try {
+                    client.setScreen(new EmojiManagerScreen(null));
+                } catch (Throwable throwable) {
+                    EmojiChat.LOGGER.error("Failed to open emoji menu", throwable);
+                }
+            }
             if (!consentShown && client.screen instanceof TitleScreen && !config().acceptedTerms) {
                 consentShown = true;
                 client.setScreen(new EmojiConsentScreen(client.screen));

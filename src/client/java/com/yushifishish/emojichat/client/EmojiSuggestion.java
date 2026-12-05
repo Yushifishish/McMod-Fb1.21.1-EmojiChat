@@ -11,6 +11,7 @@ public final class EmojiSuggestion {
     public static int suppressedStart = -1;
     public static String query = "";
     public static int inputX;
+    public static int caretX;
     public static int inputY;
     public static int inputHeight;
     public static int listX;

@@ -5,6 +5,7 @@ import com.yushifishish.emojichat.client.EmojiChatClient;
 import com.yushifishish.emojichat.client.EmojiChatConfig;
 import com.yushifishish.emojichat.client.EmojiSuggestion;
 import com.yushifishish.emojichat.client.EmojiTextureManager;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import org.lwjgl.glfw.GLFW;
@@ -183,6 +184,8 @@ public class ChatScreenMixin {
         EmojiSuggestion.inputX = this.input.getX();
         EmojiSuggestion.inputY = this.input.getY();
         EmojiSuggestion.inputHeight = this.input.getHeight();
+        EmojiSuggestion.caretX = this.input.getX() + 4
+                + Minecraft.getInstance().font.width(text.substring(0, cursor));
         EmojiSuggestion.open = true;
     }
 

@@ -34,10 +34,11 @@ public final class EmojiSuggestionRenderer {
         }
         width = Math.min(width, 200);
         int height = (rows + 1) * rowHeight + 2;
-        int x = Math.max(2, Math.min(EmojiSuggestion.inputX, screenWidth - width - 2));
-        int y = EmojiSuggestion.inputY - height - 2;
+        int caretY = EmojiSuggestion.inputY + (EmojiSuggestion.inputHeight - 8) / 2;
+        int x = Math.max(2, Math.min(EmojiSuggestion.caretX, screenWidth - width - 2));
+        int y = caretY - height;
         if (y < 2) {
-            y = EmojiSuggestion.inputY + EmojiSuggestion.inputHeight + 2;
+            y = caretY + 10;
         }
         if (y + height > screenHeight) {
             y = Math.max(2, screenHeight - height - 2);

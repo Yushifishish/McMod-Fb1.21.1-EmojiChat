@@ -6,7 +6,6 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.yushifishish.emojichat.EmojiRules;
-import com.yushifishish.emojichat.client.ui.EmojiManagerScreen;
 import com.yushifishish.emojichat.client.ui.EmojiViewScreen;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -119,8 +118,7 @@ public final class EmojiCommands {
     }
 
     private static int menu(FabricClientCommandSource source) {
-        Minecraft client = Minecraft.getInstance();
-        client.execute(() -> client.setScreen(new EmojiManagerScreen(null)));
+        EmojiChatClient.requestMenu();
         return 1;
     }
 
