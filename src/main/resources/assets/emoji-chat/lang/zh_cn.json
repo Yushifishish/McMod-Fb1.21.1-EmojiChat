@@ -90,5 +90,7 @@
   "emoji-chat.command.add_failed": "添加失败：%s",
   "emoji-chat.ui.esc_hint": "按 ESC 关闭",
   "text.autoconfig.emoji-chat.option.emojiScalePercent": "表情大小",
-  "text.autoconfig.emoji-chat.option.emojiScalePercent.@Tooltip": "聊天里表情相对 9px 行高的显示百分比（100–300）"
+  "text.autoconfig.emoji-chat.option.emojiScalePercent.@Tooltip": "聊天里表情相对 9px 行高的显示百分比（100–500）",
+  "text.autoconfig.emoji-chat.option.emojiPaddingLines": "表情留白行数",
+  "text.autoconfig.emoji-chat.option.emojiPaddingLines.@Tooltip": "表情块上下各留几行空白（0–4）"
 }

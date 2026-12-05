@@ -6,9 +6,6 @@ import com.yushifishish.emojichat.network.EmojiUploadPayload;
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
-import net.fabricmc.loader.api.FabricLoader;
 import com.yushifishish.emojichat.EmojiChat;
 import com.yushifishish.emojichat.client.ui.EmojiConsentScreen;
 import com.yushifishish.emojichat.client.ui.EmojiManagerScreen;
@@ -18,7 +15,6 @@ import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.network.chat.Component;
 
 import java.util.List;
 import java.util.regex.Matcher;
@@ -49,12 +45,6 @@ public class EmojiChatClient implements ClientModInitializer {
     public void onInitializeClient() {
         config = AutoConfig.register(EmojiChatConfig.class, GsonConfigSerializer::new).getConfig();
 
-        FabricLoader loader = FabricLoader.getInstance();
-        ResourceManagerHelper.registerBuiltinResourcePack(
-                EmojiChat.id("emoji_pack"),
-                loader.getModContainer(EmojiChat.MOD_ID).orElseThrow(),
-                Component.literal("Emoji Chat Example Pack"),
-                ResourcePackActivationType.ALWAYS_ENABLED);
         EmojiUsage.load();
         EmojiBans.load();
         EmojiCommands.register();

@@ -90,5 +90,7 @@
   "emoji-chat.command.add_failed": "追加できません：%s",
   "emoji-chat.ui.esc_hint": "ESC で閉じる",
   "text.autoconfig.emoji-chat.option.emojiScalePercent": "絵文字の大きさ",
-  "text.autoconfig.emoji-chat.option.emojiScalePercent.@Tooltip": "チャット内の 9px 行高に対する表示倍率（100〜300）"
+  "text.autoconfig.emoji-chat.option.emojiScalePercent.@Tooltip": "チャット内の 9px 行高に対する表示倍率（100〜500）",
+  "text.autoconfig.emoji-chat.option.emojiPaddingLines": "絵文字の余白行数",
+  "text.autoconfig.emoji-chat.option.emojiPaddingLines.@Tooltip": "絵文字ブロックの上下に空ける空白行数（0〜4）"
 }

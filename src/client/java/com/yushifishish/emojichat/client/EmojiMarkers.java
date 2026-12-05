@@ -77,26 +77,44 @@ public final class EmojiMarkers {
         if (text.indexOf('[') < 0) {
             return text;
         }
-        StringBuilder out = new StringBuilder(text.length());
+        StringBuilder out = new StringBuilder(text.length() + 16);
         int index = 0;
         while (index < text.length()) {
-            char character = text.charAt(index);
-            if (character == '[') {
+            if (text.charAt(index) == '[') {
                 int end = text.indexOf(']', index + 1);
-                int length = end - index - 1;
-                if (end > index + 1 && length <= EmojiRules.MAX_NAME_LENGTH) {
+                if (end > index + 1 && end - index - 1 <= EmojiRules.MAX_NAME_LENGTH) {
                     String name = text.substring(index + 1, end);
                     if (EmojiTextureManager.has(name) && !EmojiBans.isBanned(name)) {
                         char marker = of(name);
                         if (marker != 0) {
+                            int pad = Math.max(0, Math.min(4, EmojiChatClient.config().emojiPaddingLines));
+                            out.append("\n".repeat(out.length() == 0 ? pad : pad + 1));
                             out.append(marker);
-                            index = end + 1;
+                            int next = end + 1;
+                            while (next < text.length() && text.charAt(next) == '[') {
+                                int inner = text.indexOf(']', next + 1);
+                                if (inner <= next + 1 || inner - next - 1 > EmojiRules.MAX_NAME_LENGTH) {
+                                    break;
+                                }
+                                String nextName = text.substring(next + 1, inner);
+                                if (!EmojiTextureManager.has(nextName) || EmojiBans.isBanned(nextName)) {
+                                    break;
+                                }
+                                char nextMarker = of(nextName);
+                                if (nextMarker == 0) {
+                                    break;
+                                }
+                                out.append(nextMarker);
+                                next = inner + 1;
+                            }
+                            out.append("\n".repeat(next >= text.length() ? pad : pad + 1));
+                            index = next;
                             continue;
                         }
                     }
                 }
             }
-            out.append(character);
+            out.append(text.charAt(index));
             index++;
         }
         return out.toString();

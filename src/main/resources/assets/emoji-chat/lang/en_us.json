@@ -90,5 +90,7 @@
   "emoji-chat.command.add_failed": "Failed to add: %s",
   "emoji-chat.ui.esc_hint": "Press ESC to close",
   "text.autoconfig.emoji-chat.option.emojiScalePercent": "Emoji size",
-  "text.autoconfig.emoji-chat.option.emojiScalePercent.@Tooltip": "Emoji size in chat as a percentage of the 9px line height (100-300)"
+  "text.autoconfig.emoji-chat.option.emojiScalePercent.@Tooltip": "Emoji size in chat as a percentage of the 9px line height (100-500)",
+  "text.autoconfig.emoji-chat.option.emojiPaddingLines": "Emoji padding lines",
+  "text.autoconfig.emoji-chat.option.emojiPaddingLines.@Tooltip": "Blank lines above and below each emoji block (0-4)"
 }
