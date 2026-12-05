@@ -3,6 +3,7 @@ package com.yushifishish.emojichat.mixin;
 import com.yushifishish.emojichat.client.EmojiHitAreas;
 import com.yushifishish.emojichat.client.EmojiMarkers;
 import com.yushifishish.emojichat.client.EmojiSeen;
+import com.yushifishish.emojichat.client.EmojiSuggestion;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.network.chat.Component;
@@ -28,10 +29,15 @@ public class ChatComponentMixin {
         return EmojiMarkers.transform(message);
     }
 
-    @Inject(method = "render", at = @At("HEAD"))
-    private void emojiChat$beginHits(GuiGraphics guiGraphics, int tickCount, int mouseX, int mouseY,
-                                     boolean focused, CallbackInfo ci) {
+    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
+    private void emojiChat$hideWhenSuggesting(GuiGraphics guiGraphics, int tickCount, int mouseX, int mouseY,
+                                              boolean focused, CallbackInfo ci) {
         EmojiHitAreas.begin();
+        if (EmojiSuggestion.open && net.minecraft.client.Minecraft.getInstance().screen
+                instanceof net.minecraft.client.gui.screens.ChatScreen) {
+            EmojiHitAreas.end();
+            ci.cancel();
+        }
     }
 
     @Inject(method = "render", at = @At("TAIL"))

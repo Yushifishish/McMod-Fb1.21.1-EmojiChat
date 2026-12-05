@@ -5,6 +5,7 @@ import com.yushifishish.emojichat.client.EmojiHitAreas;
 import com.yushifishish.emojichat.client.EmojiChatClient;
 import com.yushifishish.emojichat.client.EmojiChatConfig;
 import com.yushifishish.emojichat.client.EmojiSuggestion;
+import com.yushifishish.emojichat.client.EmojiSuggestionRenderer;
 import com.yushifishish.emojichat.client.EmojiTextureManager;
 import com.yushifishish.emojichat.client.ui.EmojiViewScreen;
 import net.minecraft.client.Minecraft;
@@ -31,6 +32,12 @@ public class ChatScreenMixin {
     private void emojiChat$renderHead(net.minecraft.client.gui.GuiGraphics guiGraphics, int mouseX, int mouseY,
                                      float delta, CallbackInfo ci) {
         this.emojiChat$refresh();
+    }
+
+    @Inject(method = "render", at = @At("TAIL"))
+    private void emojiChat$renderTail(net.minecraft.client.gui.GuiGraphics guiGraphics, int mouseX, int mouseY,
+                                      float delta, CallbackInfo ci) {
+        EmojiSuggestionRenderer.draw(guiGraphics);
     }
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
