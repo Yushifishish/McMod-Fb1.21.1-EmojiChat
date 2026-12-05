@@ -1,6 +1,13 @@
 name: Build Fabric Mod
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -21,8 +28,17 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew build
 
+      - name: Remove sources jar
+        run: rm -f build/libs/*-sources.jar
+
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Mod-JAR
           path: build/libs/*.jar
+
+      - name: Upload to Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/libs/*.jar
