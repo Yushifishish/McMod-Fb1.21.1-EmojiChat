@@ -25,6 +25,8 @@ public class EmojiChatClient implements ClientModInitializer {
     private static EmojiChatConfig config;
     private static boolean consentShown;
     private static boolean openMenuRequested;
+    private static final java.util.Set<String> SERVER_NAMES = new java.util.HashSet<>();
+    private static int uploadCooldown;
 
     public static EmojiChatConfig config() {
         if (config == null) {
@@ -64,8 +66,11 @@ public class EmojiChatClient implements ClientModInitializer {
                         () -> EmojiTextureManager.put(payload.name(), payload.data())));
 
         ClientPlayNetworking.registerGlobalReceiver(EmojiLibraryPayload.TYPE,
-                (payload, context) -> context.client().execute(
-                        () -> uploadMissing(payload.names())));
+                (payload, context) -> context.client().execute(() -> {
+                    SERVER_NAMES.clear();
+                    SERVER_NAMES.addAll(payload.names());
+                    uploadMissing();
+                }));
 
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
             LocalEmojiLoader.loadFromFolder();
@@ -79,6 +84,10 @@ public class EmojiChatClient implements ClientModInitializer {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.level != null && --uploadCooldown <= 0) {
+                uploadCooldown = 100;
+                uploadMissing();
+            }
             if (openMenuRequested) {
                 openMenuRequested = false;
                 try {
@@ -101,17 +110,18 @@ public class EmojiChatClient implements ClientModInitializer {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> LocalEmojiLoader.loadFromFolder());
     }
 
-    private static void uploadMissing(List<String> serverNames) {
+    private static void uploadMissing() {
         if (!config().autoUploadOnJoin) {
             return;
         }
         for (String name : EmojiTextureManager.getAllNames()) {
-            if (serverNames.contains(name)) {
+            if (SERVER_NAMES.contains(name)) {
                 continue;
             }
             byte[] data = EmojiTextureManager.getOriginal(name);
             if (data != null) {
                 ClientPlayNetworking.send(new EmojiUploadPayload(name, data));
+                SERVER_NAMES.add(name);
             }
         }
     }

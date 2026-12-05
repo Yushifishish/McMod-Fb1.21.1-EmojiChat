@@ -41,6 +41,7 @@ public final class EmojiSuggestionRenderer {
         if (!EmojiSuggestion.open || !(minecraft.screen instanceof ChatScreen)) {
             return;
         }
+        guiGraphics.flush();
         EmojiChatConfig config = EmojiChatClient.config();
         boolean classic = config.menuStyle == EmojiChatConfig.MenuStyle.CLASSIC;
         int rowHeight = classic ? 22 : 12;
