@@ -19,7 +19,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.packs.PackType;
 
 import java.util.List;
 import java.util.regex.Matcher;
@@ -51,7 +50,7 @@ public class EmojiChatClient implements ClientModInitializer {
         config = AutoConfig.register(EmojiChatConfig.class, GsonConfigSerializer::new).getConfig();
 
         FabricLoader loader = FabricLoader.getInstance();
-        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerBuiltinResourcePack(
+        ResourceManagerHelper.registerBuiltinResourcePack(
                 EmojiChat.id("emoji_pack"),
                 loader.getModContainer(EmojiChat.MOD_ID).orElseThrow(),
                 Component.literal("Emoji Chat Example Pack"),
