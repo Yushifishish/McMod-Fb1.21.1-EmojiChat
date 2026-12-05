@@ -1,6 +1,8 @@
 package com.yushifishish.emojichat.client;
 
 import com.yushifishish.emojichat.network.EmojiLibraryPayload;
+import com.yushifishish.emojichat.network.EmojiRemovePayload;
+import com.yushifishish.emojichat.network.EmojiRenamePayload;
 import com.yushifishish.emojichat.network.EmojiSyncPayload;
 import com.yushifishish.emojichat.network.EmojiUploadPayload;
 import me.shedaniel.autoconfig.AutoConfig;
@@ -14,14 +16,14 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
 
-import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class EmojiChatClient implements ClientModInitializer {
-    private static final Pattern TOKEN = Pattern.compile("\\[([^\\[\\]]{1,32})\\]");
+    private static final Pattern TOKEN = Pattern.compile("\\[([^\\[\\]]{1,64})\\]");
     private static EmojiChatConfig config;
     private static boolean consentShown;
     private static boolean openMenuRequested;
@@ -61,9 +63,18 @@ public class EmojiChatClient implements ClientModInitializer {
             }
         });
 
+        ClientPlayNetworking.registerGlobalReceiver(EmojiRemovePayload.TYPE,
+                (payload, context) -> context.client().execute(
+                        () -> EmojiTextureManager.removeByName(payload.name())));
+
         ClientPlayNetworking.registerGlobalReceiver(EmojiSyncPayload.TYPE,
                 (payload, context) -> context.client().execute(
-                        () -> EmojiTextureManager.put(payload.name(), payload.data())));
+                        () -> {
+                            String self = clientPlayerName();
+                            String owner = payload.owner();
+                            EmojiTextureManager.put(payload.name(), payload.data(),
+                                    owner.isEmpty() || owner.equals(self) ? "" : owner);
+                        }));
 
         ClientPlayNetworking.registerGlobalReceiver(EmojiLibraryPayload.TYPE,
                 (payload, context) -> context.client().execute(() -> {
@@ -110,12 +121,23 @@ public class EmojiChatClient implements ClientModInitializer {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> LocalEmojiLoader.loadFromFolder());
     }
 
+    private static String clientPlayerName() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft.player == null ? "" : minecraft.player.getGameProfile().getName();
+    }
+
+    public static void sendRename(String oldName, String newName) {
+        if (Minecraft.getInstance().getConnection() != null) {
+            ClientPlayNetworking.send(new EmojiRenamePayload(oldName, newName));
+        }
+    }
+
     private static void uploadMissing() {
         if (!config().autoUploadOnJoin) {
             return;
         }
         for (String name : EmojiTextureManager.getAllNames()) {
-            if (SERVER_NAMES.contains(name)) {
+            if (name.indexOf('@') >= 0 || SERVER_NAMES.contains(name)) {
                 continue;
             }
             byte[] data = EmojiTextureManager.getOriginal(name);

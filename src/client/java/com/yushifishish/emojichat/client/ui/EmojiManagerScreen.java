@@ -641,6 +641,7 @@ public class EmojiManagerScreen extends Screen {
 
     public void onRenamed(String oldName, String newName) {
         EmojiTextureManager.remove(oldName);
+        EmojiChatClient.sendRename(oldName, newName);
         EmojiUsage.rename(oldName, newName);
         LocalEmojiLoader.reload();
         this.entries = EmojiFiles.list();

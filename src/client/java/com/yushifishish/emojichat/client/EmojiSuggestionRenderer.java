@@ -100,7 +100,11 @@ public final class EmojiSuggestionRenderer {
                 guiGraphics.blit(texture, x + 3, rowY + (rowHeight - iconSize) / 2, 0, 0, iconSize, iconSize, iconSize, iconSize);
             }
             String label = classic ? "[" + name + "]" : name;
-            guiGraphics.drawString(font, label, x + iconSize + 6, rowY + (rowHeight - 8) / 2, 0xFFFFFFFF);
+            String owner = EmojiTextureManager.ownerOf(name);
+            boolean otherPlayer = !owner.isEmpty()
+                    && (minecraft.player == null || !owner.equals(minecraft.player.getGameProfile().getName()));
+            guiGraphics.drawString(font, label, x + iconSize + 6, rowY + (rowHeight - 8) / 2,
+                    otherPlayer ? 0xFFB8B8B8 : 0xFFFFFFFF);
         }
 
         if (!classic && EmojiSuggestion.matches.size() > rows) {

@@ -108,5 +108,10 @@
   "emoji-chat.ui.import_pack": "パックから",
   "emoji-chat.ui.import_pack_done": "パックから %s 個読み込みました",
   "emoji-chat.command.help10": "/yushifishish emojichat server list — サーバーの絵文字一覧",
-  "emoji-chat.command.help11": "/yushifishish emojichat server reload — サーバー絵文字を再読み込み（権限 2）"
+  "emoji-chat.command.help11": "/yushifishish emojichat server reload — サーバー絵文字を再読み込み（権限 2）",
+  "emoji-chat.message.not_owner": "この絵文字は他のプレイヤーのものです",
+  "emoji-chat.message.player_banned": "%s は絵文字をアップロードできなくなりました",
+  "emoji-chat.message.player_unbanned": "%s のアップロードを再許可しました",
+  "emoji-chat.message.player_not_found": "プレイヤーが見つかりません：%s",
+  "emoji-chat.message.you_are_banned": "あなたは絵文字をアップロードできません"
 }

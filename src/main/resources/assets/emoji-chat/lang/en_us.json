@@ -108,5 +108,10 @@
   "emoji-chat.ui.import_pack": "From packs",
   "emoji-chat.ui.import_pack_done": "Imported %s from resource packs",
   "emoji-chat.command.help10": "/yushifishish emojichat server list — list server emojis",
-  "emoji-chat.command.help11": "/yushifishish emojichat server reload — reload the server library (op level 2)"
+  "emoji-chat.command.help11": "/yushifishish emojichat server reload — reload the server library (op level 2)",
+  "emoji-chat.message.not_owner": "This emoji belongs to another player",
+  "emoji-chat.message.player_banned": "%s can no longer upload emojis",
+  "emoji-chat.message.player_unbanned": "%s can upload emojis again",
+  "emoji-chat.message.player_not_found": "Player not found: %s",
+  "emoji-chat.message.you_are_banned": "You are not allowed to upload emojis"
 }

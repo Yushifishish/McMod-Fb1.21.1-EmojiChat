@@ -10,6 +10,7 @@ Fabric 1.21.1 的聊天表情模组。在聊天框输入 `[` 会像指令补全�
 | | |
 |---|---|
 | 输入补全 | 输入 `[` 弹候选，↑/↓ 或滚轮选择，Tab/回车补全；菜单底部有「保留原文」用来原样发送 `[文本]` |
+| 归属区分 | 自己的表情写 `[名字]`；别人的表情带后缀 `[名字@玩家]`，不会和同名的撞车 |
 | 两种样式 | 经典（22px 行高、大图标）／紧凑（12px、带滚动条），滚轮速度可调 |
 | 聊天内渲染 | 表情单独占一块，大小和上下留白可调（默认 36px、上下各 2 行） |
 | 点击查看 | 聊天框打开时点表情弹大图；也可 `/yushifishish emojichat see <名字>` |
@@ -50,7 +51,16 @@ Fabric 1.21.1 的聊天表情模组。在聊天框输入 `[` 会像指令补全�
 | `/yushifishish emojichat add <名字>` | 把表情存进本地库 |
 | `/yushifishish emojichat help` | 帮助 |
 
-服务端管理命令单独放在 `server` 下：`/yushifishish emojichat server list`、`/yushifishish emojichat server reload`（reload 需要权限等级 2）。
+服务端命令在自己的根下（避免和客户端命令树互相覆盖）：
+
+| 命令 | 作用 |
+|---|---|
+| `/yushifishish-server list` | 列出服务端表情 |
+| `/yushifishish-server reload` | 重载服务端库 |
+| `/yushifishish-server ban <玩家>` | 禁止该玩家上传表情 |
+| `/yushifishish-server unban <玩家>` | 恢复上传权限 |
+
+`ban` / `unban` / `reload` 需要权限等级 2。
 
 ## 配置
 
