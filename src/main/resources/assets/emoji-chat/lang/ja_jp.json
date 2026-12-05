@@ -88,5 +88,7 @@
   "emoji-chat.command.missing": "その絵文字はありません：%s",
   "emoji-chat.command.added": "ライブラリに追加しました：%s",
   "emoji-chat.command.add_failed": "追加できません：%s",
-  "emoji-chat.ui.esc_hint": "ESC で閉じる"
+  "emoji-chat.ui.esc_hint": "ESC で閉じる",
+  "text.autoconfig.emoji-chat.option.emojiScalePercent": "絵文字の大きさ",
+  "text.autoconfig.emoji-chat.option.emojiScalePercent.@Tooltip": "チャット内の 9px 行高に対する表示倍率（100〜300）"
 }

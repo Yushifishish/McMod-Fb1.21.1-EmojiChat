@@ -88,5 +88,7 @@
   "emoji-chat.command.missing": "No such emoji: %s",
   "emoji-chat.command.added": "Saved to your library: %s",
   "emoji-chat.command.add_failed": "Failed to add: %s",
-  "emoji-chat.ui.esc_hint": "Press ESC to close"
+  "emoji-chat.ui.esc_hint": "Press ESC to close",
+  "text.autoconfig.emoji-chat.option.emojiScalePercent": "Emoji size",
+  "text.autoconfig.emoji-chat.option.emojiScalePercent.@Tooltip": "Emoji size in chat as a percentage of the 9px line height (100-300)"
 }

@@ -38,11 +38,12 @@ public final class EmojiRenderer {
                 char character = (char) codepoint;
                 if (EmojiMarkers.isMarker(character)) {
                     flush(guiGraphics, font, buffer, currentStyle[0], cursor, y, color, shadow);
-                    int size = Math.max(6, font.width(String.valueOf(character)));
+                    int size = Math.max(9, Math.round(9.0F * EmojiChatClient.config().emojiScalePercent / 100.0F));
                     String name = EmojiMarkers.nameOf(character);
                     ResourceLocation texture = name == null ? null : EmojiTextureManager.getTexture(name);
                     if (texture != null) {
-                        guiGraphics.blit(texture, cursor[0], y, 0, 0, size, size, size, size);
+                        int offsetY = (size - 9) / 2;
+                        guiGraphics.blit(texture, cursor[0], y - offsetY, 0, 0, size, size, size, size);
                     }
                     cursor[0] += size;
                     currentStyle[0] = style;

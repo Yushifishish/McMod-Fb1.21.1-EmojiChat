@@ -88,5 +88,7 @@
   "emoji-chat.command.missing": "没有这个表情：%s",
   "emoji-chat.command.added": "已添加到本地库：%s",
   "emoji-chat.command.add_failed": "添加失败：%s",
-  "emoji-chat.ui.esc_hint": "按 ESC 关闭"
+  "emoji-chat.ui.esc_hint": "按 ESC 关闭",
+  "text.autoconfig.emoji-chat.option.emojiScalePercent": "表情大小",
+  "text.autoconfig.emoji-chat.option.emojiScalePercent.@Tooltip": "聊天里表情相对 9px 行高的显示百分比（100–300）"
 }

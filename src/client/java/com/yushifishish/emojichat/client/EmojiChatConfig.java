@@ -28,6 +28,10 @@ public class EmojiChatConfig implements ConfigData {
 	public int menuScrollSpeed = 2;
 
 	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 100, max = 300)
+	public int emojiScalePercent = 200;
+
+	@ConfigEntry.Gui.Tooltip
 	public boolean acceptedTerms = false;
 
 	@ConfigEntry.Gui.Tooltip
