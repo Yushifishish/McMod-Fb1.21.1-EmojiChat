@@ -1,7 +1,7 @@
 package com.yushifishish.emojichat.client.ui;
 
 import com.yushifishish.emojichat.client.EmojiFiles;
-import com.yushifishish.emojichat.client.EmojiRules;
+import com.yushifishish.emojichat.EmojiRules;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -50,8 +50,8 @@ public class EmojiFilePickerScreen extends Screen {
         if (Files.isDirectory(this.current)) {
             try (Stream<Path> stream = Files.list(this.current)) {
                 stream.filter(path -> !path.getFileName().toString().startsWith("."))
-                        .sorted(Comparator.comparing(path -> Files.isDirectory(path) ? 0 : 1)
-                                .thenComparing(path -> path.getFileName().toString(), String.CASE_INSENSITIVE_ORDER))
+                        .sorted(Comparator.comparingInt((Path path) -> Files.isDirectory(path) ? 0 : 1)
+                                .thenComparing((Path path) -> path.getFileName().toString(), String.CASE_INSENSITIVE_ORDER))
                         .forEach(path -> {
                             if (Files.isDirectory(path) || EmojiRules.extensionOfFile(path.getFileName().toString()) != null) {
                                 found.add(path);
