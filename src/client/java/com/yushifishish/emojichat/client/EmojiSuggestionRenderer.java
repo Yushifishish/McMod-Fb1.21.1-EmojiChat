@@ -26,6 +26,11 @@ public final class EmojiSuggestionRenderer {
         int screenHeight = guiGraphics.guiHeight();
         int visible = classic ? 4 : 6;
         int rows = Math.min(EmojiSuggestion.matches.size(), visible);
+        int maxOffset = Math.max(0, EmojiSuggestion.matches.size() - rows);
+        EmojiSuggestion.offset = Math.max(0, Math.min(maxOffset, EmojiSuggestion.offset));
+        if (EmojiSuggestion.selected > EmojiSuggestion.matches.size()) {
+            EmojiSuggestion.selected = 0;
+        }
         int width = classic ? 120 : 96;
         if (!classic) {
             for (String name : EmojiSuggestion.matches) {
@@ -56,6 +61,9 @@ public final class EmojiSuggestionRenderer {
 
         for (int i = 0; i < rows; i++) {
             int index = EmojiSuggestion.offset + i;
+            if (index < 0 || index >= EmojiSuggestion.matches.size()) {
+                continue;
+            }
             int rowY = y + 1 + i * rowHeight;
             int fillColor = index == EmojiSuggestion.selected ? 0xFF2F5FA8 : 0;
             if (fillColor != 0) {

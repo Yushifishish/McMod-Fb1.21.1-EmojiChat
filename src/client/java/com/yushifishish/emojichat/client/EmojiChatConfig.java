@@ -29,7 +29,7 @@ public class EmojiChatConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 100, max = 500)
-	public int emojiScalePercent = 300;
+	public int emojiScalePercent = 400;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 0, max = 4)

@@ -180,6 +180,9 @@ public class ChatScreenMixin {
         if (EmojiSuggestion.selected > EmojiSuggestion.matches.size()) {
             EmojiSuggestion.selected = 0;
         }
+        if (EmojiSuggestion.offset > EmojiSuggestion.matches.size()) {
+            EmojiSuggestion.offset = 0;
+        }
 
         EmojiSuggestion.inputX = this.input.getX();
         EmojiSuggestion.inputY = this.input.getY();
